@@ -127,6 +127,19 @@
     }
     .arrow{ color:var(--muted); font-size: 18px; margin-top: 2px; }
 
+    /* 카테고리 그룹: 같은 성격의 프로젝트를 한 덩어리로 묶음 */
+    .category{ margin-top: 16px; }
+    .category-head{ display:flex; align-items:center; gap:8px; margin: 0 2px 10px; }
+    .category-title{ font-size: 13px; font-weight: 600; letter-spacing:-0.01em; }
+    .category-count{
+      font-size: 11px; line-height: 1.6; color: var(--muted);
+      border:1px solid var(--line); border-radius: 999px;
+      padding: 0 7px; background: rgba(255,255,255,.02);
+    }
+    .category-line{ flex:1; height:1px; background: var(--line); }
+    .category-body{ display:grid; gap:10px; }
+    .category-body .project{ margin-top: 0; }
+
     .links{ display:flex; flex-direction:column; gap:10px; margin-top: 12px; }
     .btn{
       display:flex; justify-content:space-between; align-items:center; gap:10px;
@@ -172,40 +185,50 @@
       <div class="grid">
         <section class="card">
           <h2>Project</h2>
-          <p>지금은 둘이고, 천천히 늘려갈 예정입니다.</p>
+          <p>가족을 위한 작은 게임과 도구를 모았습니다.</p>
 
-          <div class="project">
-            <a href="https://app-infectionsy.jake82.com" aria-label="Kids game link">
-              <div>
-                <div class="p-title">Kids Game</div>
-                <div class="p-desc">
-                  아이들이 잠깐 웃고, 부모는 안심할 수 있는—짧고 가벼운 게임.
-                </div>
-                <div class="tagrow">
-                  <div class="tag">Web</div>
-                  <div class="tag">Mini game</div>
-                  <div class="tag">Family</div>
-                </div>
-              </div>
-              <div class="arrow">→</div>
-            </a>
-          </div>
+          <div class="category">
+            <div class="category-head">
+              <span class="category-title">Kids Game</span>
+              <span class="category-count">2</span>
+              <span class="category-line" aria-hidden="true"></span>
+            </div>
 
-          <div class="project">
-            <a href="https://world-marble-bope28s-projects.vercel.app" aria-label="World marble game link">
-              <div>
-                <div class="p-title">세계여행 부루마블</div>
-                <div class="p-desc">
-                  빗자루를 탄 마법사가 되어 세계의 도시를 사고, 건물을 올리는 2~4인 가족 보드게임. 가족 입장 코드가 필요합니다.
-                </div>
-                <div class="tagrow">
-                  <div class="tag">Web</div>
-                  <div class="tag">Board game</div>
-                  <div class="tag">Family</div>
-                </div>
+            <div class="category-body">
+              <div class="project">
+                <a href="https://app-infectionsy.jake82.com/" aria-label="세균전 게임 열기">
+                  <div>
+                    <div class="p-title">세균전</div>
+                    <div class="p-desc">
+                      7×7 보드에서 세균을 번식시켜 겨루는 AI·온라인 2인 대전 게임.
+                    </div>
+                    <div class="tagrow">
+                      <div class="tag">Web</div>
+                      <div class="tag">Board game</div>
+                      <div class="tag">Family</div>
+                    </div>
+                  </div>
+                  <div class="arrow" aria-hidden="true">→</div>
+                </a>
               </div>
-              <div class="arrow">→</div>
-            </a>
+
+              <div class="project">
+                <a href="https://world-marble-bope28s-projects.vercel.app/" aria-label="세계여행 부루마블 열기">
+                  <div>
+                    <div class="p-title">세계여행 부루마블</div>
+                    <div class="p-desc">
+                      빗자루를 탄 마법사가 되어 세계의 도시를 사고, 건물을 올리는 2~4인 가족 보드게임. 가족 입장 코드가 필요합니다.
+                    </div>
+                    <div class="tagrow">
+                      <div class="tag">Web</div>
+                      <div class="tag">Board game</div>
+                      <div class="tag">Family</div>
+                    </div>
+                  </div>
+                  <div class="arrow" aria-hidden="true">→</div>
+                </a>
+              </div>
+            </div>
           </div>
         </section>
 
