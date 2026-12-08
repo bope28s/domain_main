@@ -103,6 +103,14 @@
       background:rgba(255,255,255,.02);
     }
     .stat b{ color:var(--text); font-weight:600; }
+    /* 폰에서는 배지 5개 대신 한 줄 요약만 보여 준다(PC에서는 숨김) */
+    .stats .statsum{
+      display:none; white-space:nowrap;
+      font-size:12.5px; color:var(--muted);
+      border:1px solid var(--line); border-radius:999px; padding:7px 12px;
+      background:rgba(255,255,255,.02);
+    }
+    .stats .statsum b{ color:var(--text); font-weight:600; }
 
     /* ---------- toolbar ---------- */
     .toolbar{
@@ -135,6 +143,26 @@
     }
     .pills{ display:flex; flex-wrap:wrap; gap:6px; }
     .pills.grow{ flex:1 1 100%; }
+    /* 상세 필터 묶음: PC에서는 예전처럼 툴바에 그대로 펼쳐 둔다 */
+    .filters{ display:contents; }
+    /* 폰 전용 '필터' 토글 (PC에서는 숨김) */
+    .filterToggle{
+      display:none; appearance:none; font:inherit; font-size:12.5px; font-weight:600; letter-spacing:-.01em;
+      align-items:center; gap:5px; white-space:nowrap; cursor:pointer;
+      color:var(--muted); border:1px solid var(--line); background:rgba(255,255,255,.02);
+      border-radius:999px; padding:8px 12px;
+      transition:border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .filterToggle .caret{ font-size:10px; line-height:1; color:var(--faint); transition:transform .15s ease; }
+    .filterToggle.open{ color:var(--text); border-color:rgba(124,108,255,.5); background:rgba(124,108,255,.12); }
+    .filterToggle.open .caret{ transform:rotate(180deg); }
+    .filterToggle.has{ color:var(--text); border-color:rgba(124,108,255,.42); }
+    .filterToggle .fcount{
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width:16px; height:16px; padding:0 4px; border-radius:999px;
+      background:rgba(124,108,255,.38); color:#fff; font-size:10.5px; font-weight:600;
+    }
+    .filterToggle .fcount[hidden]{ display:none; }
     .pill{
       appearance:none; font:inherit; font-size:12.5px; color:var(--muted);
       border:1px solid var(--line); background:rgba(255,255,255,.02);
@@ -289,7 +317,7 @@
     .rtitle{ font-size:14.5px; font-weight:600; letter-spacing:-.015em; line-height:1.35; }
     .rauthor{ font-weight:400; font-size:12.5px; color:var(--muted); }
     .rsum{ margin:5px 0 0; font-size:13px; color:var(--muted); line-height:1.6; }
-    .rrev{ margin:5px 0 0; font-size:12.5px; color:var(--faint); line-height:1.55; font-style:italic; }
+    .rrev{ margin:5px 0 0; font-size:12.5px; color:color-mix(in srgb, var(--text) 80%, transparent); line-height:1.55; }
     .rright{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; padding-top:2px; }
     .rper{ font-size:11.5px; color:var(--faint); white-space:nowrap; }
     .empty{ padding:40px 0; text-align:center; color:var(--muted); font-size:14px; }
@@ -331,8 +359,10 @@
       cursor:pointer; font-size:14px; line-height:1;
     }
     .sheet .close:hover{ border-color:var(--line-strong); color:var(--text); }
-    .mrow{ display:grid; grid-template-columns:180px 1fr; gap:22px; }
-    .mcover{ width:180px; border-radius:6px; box-shadow:0 14px 34px rgba(0,0,0,.35); display:block; background:rgba(255,255,255,.04); }
+    .mrow{ display:grid; grid-template-columns:180px 1fr; column-gap:22px; row-gap:0; align-items:start; }
+    .mcover{ width:180px; grid-column:1; grid-row:1 / span 2; align-self:start; border-radius:6px; box-shadow:0 14px 34px rgba(0,0,0,.35); display:block; background:rgba(255,255,255,.04); }
+    .mhead{ grid-column:2; grid-row:1; min-width:0; }
+    .mbody{ grid-column:2; grid-row:2; min-width:0; }
     .mbadges{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
     .mtitle{ margin:0 0 4px; font-size:22px; letter-spacing:-.03em; line-height:1.3; }
     .mauthor{ color:var(--muted); font-size:13.5px; }
@@ -342,7 +372,7 @@
     .msec h3{ margin:0 0 6px; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-weight:600; }
     .msec p{ margin:0; font-size:14px; line-height:1.75; color:var(--text); }
     .msec.rev{ border-left:2px solid rgba(124,108,255,.5); padding-left:12px; }
-    .msec.rev p{ font-style:italic; color:var(--muted); }
+    .msec.rev p{ color:color-mix(in srgb, var(--text) 84%, transparent); }
     .msim{ display:flex; flex-wrap:wrap; gap:8px; }
     .msim button{
       display:flex; align-items:center; gap:8px; font:inherit; font-size:12.5px; color:var(--muted);
@@ -371,26 +401,47 @@
       header.top{ margin-bottom:14px; }
       h1{ font-size:25px; margin:12px 0 6px; }
       .lead{ font-size:13px; line-height:1.6; }
-      .stats{ gap:6px; margin-top:11px; }
-      .stat{ font-size:11.5px; padding:5px 9px; }
+      .stats{ gap:6px; margin-top:10px; }
+      .stat{ display:none; }
+      .stats .statsum{ display:inline-block; font-size:12px; padding:6px 11px; }
       .toolbar{ gap:7px; padding:6px 0 8px; }
       .seg button{ padding:7px 12px; font-size:13px; }
-      .search{ flex:1 1 100%; min-width:0; order:3; }
-      .search input{ padding:9px 32px 9px 12px; font-size:13px; }
-      .pills{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:1px; margin:0 -12px; padding-left:12px; padding-right:12px; }
-      .pills::-webkit-scrollbar{ display:none; }
+      .search{ flex:1 1 auto; min-width:0; order:3; }
+      .search input{ padding:9px 32px 9px 12px; font-size:13.5px; }
+      .filterToggle{ display:inline-flex; order:4; padding:9px 12px; }
+      .filters{ display:none; order:5; flex:1 1 100%; flex-direction:column; gap:7px; margin-top:1px; }
+      .filters.open{ display:flex; }
+      .filters .pills{ flex-wrap:wrap; overflow:visible; margin:0; padding:0; }
       .pills .pill{ flex:0 0 auto; }
       .pill{ padding:6px 10px; font-size:12px; }
       .quick{ padding:7px 11px; font-size:12px; }
       .mapwrap{ height: 62vh; min-height:360px; }
-      .rows{ gap:7px; }
-      .row{ grid-template-columns:38px 1fr; padding:11px 12px; }
+      .rows{ gap:8px; }
+      .row{ grid-template-columns:38px 1fr; padding:12px; gap:12px; }
       .rcover{ width:38px; height:54px; }
+      .rtitle{ font-size:15.5px; line-height:1.34; }
+      .rauthor{ font-size:13px; }
+      .rsum{ font-size:14px; line-height:1.62; margin-top:6px; }
+      .rrev{ font-size:13.5px; line-height:1.6; margin-top:6px; }
+      .badge{ font-size:11.5px; }
+      .rper{ font-size:12px; }
       .rright{ grid-column:2; flex-direction:row; align-items:center; justify-content:space-between; }
-      .mrow{ grid-template-columns:1fr; gap:16px; }
-      .mcover{ width:132px; }
-      .mtitle{ font-size:19px; }
-      .sheet{ padding:18px; max-height:90vh; }
+      .modal{ padding:10px; }
+      .mrow{ grid-template-columns:92px 1fr; column-gap:14px; }
+      .mcover{ width:92px; grid-row:1; }
+      .mhead{ grid-column:2; grid-row:1; }
+      .mbody{ grid-column:1 / -1; grid-row:2; }
+      .mbadges{ gap:5px; margin-bottom:8px; padding-right:32px; }
+      .mtitle{ font-size:18px; line-height:1.28; margin:0 0 3px; }
+      .mauthor{ font-size:12.5px; }
+      .mtags{ margin-top:8px; gap:4px; }
+      .mtags .t{ font-size:10.5px; padding:2px 7px; }
+      .mact{ margin-top:10px; }
+      .msec{ margin-top:13px; }
+      .msec h3{ font-size:11px; margin-bottom:5px; }
+      .msec p{ font-size:13.5px; line-height:1.68; }
+      .sheet{ padding:14px 14px 18px; max-height:92vh; border-radius:16px; }
+      .sheet .close{ right:8px; top:8px; width:30px; height:30px; }
       .mapHint{ display:none; }
     }
   </style>
@@ -421,9 +472,14 @@
         <input id="q" type="search" placeholder="제목·저자·요약으로 찾기" aria-label="검색" />
         <button class="clr" id="clr" aria-label="검색 지우기">✕</button>
       </div>
-      <div class="pills grow" id="genrePills" aria-label="장르 필터"></div>
-      <div class="pills" id="satPills" aria-label="만족도 필터"></div>
-      <div class="pills" id="yearPills" aria-label="연도 필터"></div>
+      <button class="filterToggle" id="filterToggle" aria-expanded="false" aria-controls="filterPanel" aria-label="상세 필터 열기">
+        필터 <span class="fcount" id="fcount" hidden>0</span><span class="caret">▾</span>
+      </button>
+      <div class="filters" id="filterPanel">
+        <div class="pills grow" id="genrePills" aria-label="장르 필터"></div>
+        <div class="pills" id="satPills" aria-label="만족도 필터"></div>
+        <div class="pills" id="yearPills" aria-label="연도 필터"></div>
+      </div>
     </div>
 
     <section id="mapView" aria-label="책 지도">
@@ -501,7 +557,8 @@
       '<span class="stat"><b>2023</b>–<b>2026</b></span>' +
       '<span class="stat">적극추천 <b>' + picks + '</b>권</span>' +
       '<span class="stat">한 줄 서평 <b>' + reviews + '</b>권</span>' +
-      '<span class="stat">' + clusters.length + '개 지형</span>';
+      '<span class="stat">' + clusters.length + '개 지형</span>' +
+      '<span class="statsum"><b>' + ko(books.length) + '</b>권 · <b>2023</b>–<b>2026</b> · 적극추천 <b>' + picks + '</b>권</span>';
 
     buildFilters();
     buildMap();
@@ -583,6 +640,17 @@
     var on = quickActive();
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
+    syncFilterToggle();
+  }
+  /* 폰: 상세 필터 3줄은 '필터 ▾'로 접어 두고, 적용 중인 개수를 버튼에 보여 준다 */
+  function syncFilterToggle(){
+    var btn = $("filterToggle"), cnt = $("fcount");
+    if (!btn || !cnt) return;
+    var n = (state.genre ? 1 : 0) + (state.sat ? 1 : 0) + (state.year ? 1 : 0);
+    cnt.textContent = n;
+    cnt.hidden = n === 0;
+    btn.classList.toggle("has", n > 0);
+    btn.setAttribute("aria-label", n ? "상세 필터 " + n + "개 적용 중" : "상세 필터");
   }
   function clearFilters(){
     state.genre = null; state.year = null; state.q = "";
@@ -599,6 +667,19 @@
       track("quick_pick", { on: true, count: PICKS });
     }
   });
+
+  var filterOpen = false;
+  $("filterToggle").addEventListener("click", function(){ setFilterOpen(!filterOpen); });
+  function setFilterOpen(open){
+    filterOpen = !!open;
+    var panel = $("filterPanel"), btn = $("filterToggle");
+    if (!panel || !btn) return;
+    panel.classList.toggle("open", filterOpen);
+    btn.classList.toggle("open", filterOpen);
+    btn.setAttribute("aria-expanded", filterOpen ? "true" : "false");
+    // 펼침/접힘으로 지도 위쪽 여백이 바뀌므로 지도 높이를 다시 맞춘다
+    requestAnimationFrame(refit);
+  }
 
   function haystack(b){
     if (!b._h) b._h = (b.title + " " + b.author + " " + b.summary + " " + (b.review || "") + " " + (b.tags || []).join(" ")).toLowerCase();
@@ -837,6 +918,22 @@
     render();
   }
 
+  function refit(){
+    if (state.view !== "map") return;
+    var ratio = tf.k / fitK;
+    fitMapHeight();
+    var rect = mapwrap.getBoundingClientRect();
+    fitK = Math.min(rect.width / W, rect.height / H) * 0.94;
+    if (!isFinite(ratio) || ratio <= 0 || Math.abs(ratio - 1) < 0.02){
+      fit();
+    } else {
+      tf.k = fitK * ratio;
+      tf.x = rect.width / 2 - (W / 2) * tf.k;
+      tf.y = rect.height / 2 - (H / 2) * tf.k;
+      render();
+    }
+  }
+
   function zoomAt(cx, cy, factor){
     var rect = mapwrap.getBoundingClientRect();
     var px = cx - rect.left, py = cy - rect.top;
@@ -943,21 +1040,7 @@
     });
     $("zfit").addEventListener("click", function(){ fit(); });
 
-    window.addEventListener("resize", function(){
-      if (state.view !== "map") return;
-      var ratio = tf.k / fitK;
-      fitMapHeight();
-      var rect = mapwrap.getBoundingClientRect();
-      fitK = Math.min(rect.width / W, rect.height / H) * 0.94;
-      if (Math.abs(ratio - 1) < 0.02){
-        fit();
-      } else {
-        tf.k = fitK * ratio;
-        tf.x = rect.width / 2 - (W / 2) * tf.k;
-        tf.y = rect.height / 2 - (H / 2) * tf.k;
-        render();
-      }
-    });
+    window.addEventListener("resize", refit);
   }
 
   /* ---------------- list ---------------- */
@@ -1047,7 +1130,7 @@
       '<button class="close" data-close aria-label="닫기">✕</button>' +
       '<div class="mrow">' +
         '<img class="mcover" src="' + b.cover.replace("covers/", "covers/lg/") + '" alt="' + esc(b.title) + ' 표지">' +
-        '<div>' +
+        '<div class="mhead">' +
           '<div class="mbadges">' +
             '<span class="badge sat" data-s="' + esc(b.sat) + '">' + esc(b.sat) + '</span>' +
             '<span class="badge g" data-g="' + b.genre + '">' + esc(genres[b.genre].name) + '</span>' +
@@ -1056,6 +1139,8 @@
           '<h2 class="mtitle" id="mtitle">' + esc(b.title) + '</h2>' +
           '<div class="mauthor">' + esc(b.author) + '</div>' +
           '<div class="mtags">' + (b.tags || []).map(function(t){ return '<span class="t">' + esc(t) + '</span>'; }).join("") + '</div>' +
+        '</div>' +
+        '<div class="mbody">' +
           '<div class="mact"><button class="copy" data-copy="' + b.id + '" aria-label="이 책 링크 복사">🔗 링크 복사</button></div>' +
           '<div class="msec"><h3>핵심 요약</h3><p>' + esc(b.summary) + '</p></div>' +
           (b.review && b.review.trim() ? '<div class="msec rev"><h3>한 줄 서평</h3><p>“' + esc(b.review) + '”</p></div>' : '') +
