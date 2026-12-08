@@ -204,7 +204,7 @@
     /* overview: featured covers + dots */
     .mapwrap:not(.zoomed) .book:not(.featured) img{ opacity:0; pointer-events:none; }
     .mapwrap:not(.zoomed) .book:not(.featured) .dot{ display:block; }
-    .mapwrap:not(.zoomed) .book.featured img{ width:84px; height:118px; }
+    .mapwrap:not(.zoomed) .book.featured img{ width:100px; height:140px; }
     .mapwrap.zoomed .book .bt{ display:block; }
     .book.dim{ opacity:.14; pointer-events:none; }
     .book.hit img{ box-shadow:0 0 0 2px rgba(124,108,255,.85), 0 10px 24px rgba(0,0,0,.4); }
@@ -616,7 +616,7 @@
       b._featured = b.sat === "적극추천";
       return '<button class="book' + (b._featured ? " featured" : "") + '" data-id="' + b.id + '" style="left:' + b._X + 'px;top:' + b._Y + 'px" ' +
         'aria-label="' + esc(b.title + ", " + b.author) + '">' +
-        '<img src="' + b.cover + '" width="84" height="118" loading="lazy" alt="" decoding="async">' +
+        '<img src="' + b.cover + '" width="84" height="118" alt="" decoding="async">' +
         '<span class="dot" style="background:var(--c-' + b.genre + ')"></span>' +
         '<span class="bt">' + esc(b.title) + '</span>' +
         '</button>';
