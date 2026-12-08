@@ -689,8 +689,14 @@
     var rect = mapwrap.getBoundingClientRect();
     fitK = Math.min(rect.width / W, rect.height / H) * 0.94;
     if (!all && rect.width < 760){
-      // 좁은 화면에서는 표지가 읽히는 크기(약 50px)로 가운데에서 시작
-      tf.k = Math.max(fitK, 0.60);
+      // 좁은 화면: 가장 큰 클러스터를 표지가 읽히는 크기로 보여주며 시작
+      var big = clusters[0];
+      clusters.forEach(function(c){ if (c.count > big.count) big = c; });
+      tf.k = Math.max(fitK, 0.55);
+      tf.x = rect.width / 2 - big._X * tf.k;
+      tf.y = rect.height / 2 - big._Y * tf.k;
+      render();
+      return;
     } else {
       tf.k = fitK;
     }
