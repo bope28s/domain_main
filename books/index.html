@@ -689,9 +689,8 @@
     var rect = mapwrap.getBoundingClientRect();
     fitK = Math.min(rect.width / W, rect.height / H) * 0.94;
     if (!all && rect.width < 760){
-      // 좁은 화면에서는 지도 가운데를 조금 확대해 시작
-      var kz = Math.min(rect.width / (W * 0.62), rect.height / (H * 0.62));
-      tf.k = Math.max(fitK, Math.min(kz, fitK * 2.4));
+      // 좁은 화면에서는 표지가 읽히는 크기(약 50px)로 가운데에서 시작
+      tf.k = Math.max(fitK, 0.60);
     } else {
       tf.k = fitK;
     }
