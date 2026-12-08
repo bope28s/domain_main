@@ -3,6 +3,7 @@
 import json, math, os, re, sys, random
 sys.path.insert(0, '.')
 from authored import A
+from title_fix import fix_title
 
 raw = json.load(open('raw.json'))
 matched = json.load(open('matched.json'))
@@ -37,10 +38,10 @@ def norm_period(p):
 
 books = []
 for i, b in enumerate(raw):
-    key = f"{b['year']}|{b['title'].strip()}"
+    title = fix_title(b['title'])      # raw.json이 예전 파싱 결과여도 오타를 교정
+    key = f"{b['year']}|{title}"
     a = A[key]
     bid = f"{b['year']}-{i:03d}"
-    title = b['title'].strip()
     books.append({
         'id': bid, 'year': b['year'], 'title': title, 'author': b['author'],
         'period': norm_period(b['period']), 'sat': b['satisfaction'], 'review': b['review'],

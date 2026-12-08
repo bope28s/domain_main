@@ -145,9 +145,9 @@ add("2025|2026 한국이 열광할 세계 트렌드", "tech", ["트렌드", "AI"
     "KOTRA 특파원들이 세계 각지의 최신 소비·산업 트렌드를 AI를 축으로 정리한 전망 보고서.")
 add("2025|부의 심리학", "life", ["돈", "심리", "마인드", "에세이"],
     "부자가 되는 법이 아니라 돈을 대하는 마음가짐을 심리학으로 풀어낸 에세이.")
-add("2025|Harry Poter and the Philasopher's Stone", "fic", ["판타지", "영국소설", "성장", "시리즈"],
+add("2025|Harry Potter and the Philosopher's Stone", "fic", ["판타지", "영국소설", "성장", "시리즈"],
     "해리 포터가 마법 세계에 입문하고 자신의 과거를 알게 되는 대장정의 시작.")
-add("2025|Harry Poter and the Chamber of Secret", "fic", ["판타지", "시리즈", "미스터리", "성장"],
+add("2025|Harry Potter and the Chamber of Secrets", "fic", ["판타지", "시리즈", "미스터리", "성장"],
     "비밀의 방 사건을 풀어가며 마법 세계의 세계관이 넓어지는 두 번째 이야기.")
 add("2025|Harry Potter and the Prisoner of Azkaban", "fic", ["판타지", "시리즈", "플롯", "성장"],
     "아즈카반의 죄수와 과거의 진실이 풀리며 시리즈의 플롯이 완성되는 세 번째 이야기.")

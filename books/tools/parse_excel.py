@@ -5,6 +5,7 @@
 """
 import sys, json, re
 import openpyxl
+from title_fix import fix_title
 
 src = sys.argv[1]
 wb = openpyxl.load_workbook(src)
@@ -12,7 +13,7 @@ books = []
 for ws in wb.worksheets:
     year = int(re.sub(r'\D', '', ws.title))
     for r in ws.iter_rows(min_row=2, values_only=True):
-        title = (r[1] or '').strip()
+        title = fix_title(r[1])          # 엑셀 제목의 오타는 title_fix.py에서 교정
         if not title:
             continue
         period = str(r[3]).strip()
