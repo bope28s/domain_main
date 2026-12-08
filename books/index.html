@@ -703,23 +703,25 @@
   function bindPanZoom(){
     var pointers = {}, dragging = false, last = null, pinch = null;
 
-    mapwrap.addEventListener("pointerdown", function(e){
-      if (e.target.closest(".mapHud")) return;
-      mapwrap.setPointerCapture(e.pointerId);
+    function mark(e){
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    }
+    mapwrap.addEventListener("pointerdown", function(e){
+      if (e.target.closest(".mapHud") || e.target.closest(".clabel")) return;
+      mark(e);
       var ids = Object.keys(pointers);
       if (ids.length === 1){
         dragging = true; last = { x: e.clientX, y: e.clientY };
-        mapwrap.classList.add("drag");
       } else if (ids.length === 2){
         var a = pointers[ids[0]], b = pointers[ids[1]];
         pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: tf.k };
+        dragging = false;
       }
     });
 
-    mapwrap.addEventListener("pointermove", function(e){
+    window.addEventListener("pointermove", function(e){
       if (!pointers[e.pointerId]) return;
-      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      mark(e);
       var ids = Object.keys(pointers);
       if (ids.length >= 2 && pinch){
         var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -734,14 +736,16 @@
         tf.k = target;
         render();
       } else if (dragging && last){
-        tf.x += e.clientX - last.x;
-        tf.y += e.clientY - last.y;
+        var dx = e.clientX - last.x, dy = e.clientY - last.y;
+        if (Math.abs(dx) + Math.abs(dy) > 1) mapwrap.classList.add("drag");
+        tf.x += dx; tf.y += dy;
         last = { x: e.clientX, y: e.clientY };
         render();
       }
     });
 
     function up(e){
+      if (!pointers[e.pointerId]) return;
       delete pointers[e.pointerId];
       if (Object.keys(pointers).length === 1){
         var id = Object.keys(pointers)[0];
@@ -752,14 +756,12 @@
         mapwrap.classList.remove("drag");
       }
     }
-    mapwrap.addEventListener("pointerup", up);
-    mapwrap.addEventListener("pointercancel", up);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
 
     mapwrap.addEventListener("wheel", function(e){
-      if (e.ctrlKey || Math.abs(e.deltaY) > 0){
-        e.preventDefault();
-        zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1/1.12);
-      }
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
     }, { passive: false });
 
     mapwrap.addEventListener("dblclick", function(e){
@@ -773,21 +775,22 @@
     });
     $("zout").addEventListener("click", function(){
       var r = mapwrap.getBoundingClientRect();
-      zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1/1.35);
+      zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.35);
     });
     $("zfit").addEventListener("click", fit);
 
     window.addEventListener("resize", function(){
-      if (state.view === "map"){
-        var k = tf.k / fitK;
+      if (state.view !== "map") return;
+      var ratio = tf.k / fitK;
+      var rect = mapwrap.getBoundingClientRect();
+      fitK = Math.min(rect.width / W, rect.height / H) * 0.94;
+      if (Math.abs(ratio - 1) < 0.02){
         fit();
-        if (Math.abs(k - 1) > 0.02){
-          var rect = mapwrap.getBoundingClientRect();
-          tf.k = fitK * k;
-          tf.x = rect.width / 2 - (W / 2) * tf.k;
-          tf.y = rect.height / 2 - (H / 2) * tf.k;
-          render();
-        }
+      } else {
+        tf.k = fitK * ratio;
+        tf.x = rect.width / 2 - (W / 2) * tf.k;
+        tf.y = rect.height / 2 - (H / 2) * tf.k;
+        render();
       }
     });
   }
