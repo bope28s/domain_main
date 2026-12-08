@@ -54,7 +54,7 @@ python3 build_data.py          # → ../books.json (요약·태그는 authored.p
 
 `authored.py`에 책마다 `핵심 요약 / 장르 / 태그`를 적어 두었습니다. 새 책은 여기에 한 줄 추가하면 됩니다(형식: `add("2026|제목", "fic", ["태그", ...], "요약")`).
 
-엑셀에 적힌 제목의 오타는 `title_fix.py`의 `TITLE_FIXES`에 넣어 두면 `parse_excel.py`(파싱)와 `build_data.py`(books.json 생성) 양쪽에서 교정됩니다. 교정된 제목이 `authored.py`의 키가 되므로, 오타를 고칠 때는 `TITLE_FIXES`와 `authored.py` 키를 함께 맞춰 주세요.
+엑셀에 적힌 제목의 오타는 `title_fix.py`의 `TITLE_FIXES`에, 저자 표기는 `AUTHOR_FIXES`에 넣어 두면 `parse_excel.py`(파싱)와 `build_data.py`(books.json 생성) 양쪽에서 교정됩니다. 교정된 제목이 `authored.py`의 키가 되므로, 오타를 고칠 때는 `TITLE_FIXES`와 `authored.py` 키를 함께 맞춰 주세요.
 
 `build_data.py`는 요약·태그와 저자로 유사도를 계산하고, 클러스터별로 겹치지 않게 배치한 뒤 `books.json`을 씁니다. 좌표 계산은 결정적(seed 고정)이라 같은 입력이면 같은 배치가 나옵니다.
 

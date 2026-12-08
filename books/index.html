@@ -147,6 +147,18 @@
     .pill .sw{ width:8px; height:8px; border-radius:50%; background:var(--muted); }
     .pill .n{ color:var(--faint); font-size:11.5px; }
     .pill.on .n{ color:var(--muted); }
+    .quick{
+      appearance:none; font:inherit; font-size:12.5px; font-weight:600; letter-spacing:-.01em;
+      display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+      color:var(--text); border:1px solid rgba(124,108,255,.45);
+      background:rgba(124,108,255,.10); border-radius:999px; padding:8px 13px; cursor:pointer;
+      transition:border-color .15s ease, background .15s ease;
+    }
+    .quick:hover{ border-color:rgba(124,108,255,.7); background:rgba(124,108,255,.16); }
+    .quick .star{ color:#9a8cff; font-size:11px; line-height:1; }
+    .quick.on{ background:rgba(124,108,255,.24); border-color:rgba(124,108,255,.8); }
+    .quick .n{ color:var(--faint); font-weight:400; }
+    .quick.on .n{ color:var(--muted); }
 
     /* ---------- map ---------- */
     #mapView{ margin-top:2px; }
@@ -339,6 +351,16 @@
     }
     .msim button:hover{ border-color:rgba(124,108,255,.45); color:var(--text); }
     .msim img{ width:24px; height:34px; object-fit:cover; border-radius:2px; }
+    .mact{ margin-top:12px; }
+    .copy{
+      appearance:none; font:inherit; font-size:12px; color:var(--muted);
+      display:inline-flex; align-items:center; gap:6px;
+      border:1px solid var(--line); background:rgba(255,255,255,.02);
+      border-radius:999px; padding:6px 11px; cursor:pointer;
+      transition:border-color .15s ease, color .15s ease;
+    }
+    .copy:hover{ border-color:var(--line-strong); color:var(--text); }
+    .copy.done{ color:var(--text); border-color:rgba(124,108,255,.55); background:rgba(124,108,255,.14); }
 
     footer.foot{ margin-top:34px; padding-top:16px; border-top:1px solid var(--line); color:var(--faint); font-size:12.5px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     footer.foot a{ color:var(--muted); text-decoration:none; border-bottom:1px solid transparent; }
@@ -359,6 +381,7 @@
       .pills::-webkit-scrollbar{ display:none; }
       .pills .pill{ flex:0 0 auto; }
       .pill{ padding:6px 10px; font-size:12px; }
+      .quick{ padding:7px 11px; font-size:12px; }
       .mapwrap{ height: 62vh; min-height:360px; }
       .rows{ gap:7px; }
       .row{ grid-template-columns:38px 1fr; padding:11px 12px; }
@@ -391,6 +414,9 @@
         <button id="tabMap" class="on" role="tab" aria-selected="true">도식 맵</button>
         <button id="tabList" role="tab" aria-selected="false">목록 보기</button>
       </div>
+      <button class="quick" id="quickPick" aria-pressed="false" title="목록 보기에서 적극추천한 책만 모아 봅니다">
+        <span class="star">★</span><span id="quickPickLabel">적극추천 모아보기</span>
+      </button>
       <div class="search">
         <input id="q" type="search" placeholder="제목·저자·요약으로 찾기" aria-label="검색" />
         <button class="clr" id="clr" aria-label="검색 지우기">✕</button>
@@ -445,6 +471,7 @@
     q: ""
   };
   var DATA = null, books = [], byId = {}, genres = {}, clusters = [], edges = [];
+  var QUICK_SAT = "적극추천", PICKS = 0, currentId = null;
   var tf = { x: 0, y: 0, k: 1 }, fitK = 1;
   var W = 0, H = 0, PAD = 72;
 
@@ -467,6 +494,8 @@
     // stats
     var reviews = books.filter(function(b){ return b.review && b.review.trim(); }).length;
     var picks = books.filter(function(b){ return b.sat === "적극추천"; }).length;
+    PICKS = picks;
+    $("quickPickLabel").innerHTML = QUICK_SAT + ' <span class="n">' + ko(picks) + '권</span> 모아보기';
     $("stats").innerHTML =
       '<span class="stat"><b>' + ko(books.length) + '</b>권</span>' +
       '<span class="stat"><b>2023</b>–<b>2026</b></span>' +
@@ -480,6 +509,11 @@
     applyFilters(false);
     fit();
     $("y").textContent = new Date().getFullYear();
+
+    // ?book=2025-058 처럼 책 id가 붙은 링크로 들어오면 그 책 상세를 바로 연다
+    var deep = null;
+    try { deep = new URLSearchParams(location.search).get("book"); } catch (err) { deep = null; }
+    if (deep && byId[deep]) openBook(deep, "link");
   }
 
   /* ---------------- filters ---------------- */
@@ -536,7 +570,35 @@
     Array.prototype.forEach.call($("yearPills").children, function(b){
       b.classList.toggle("on", +b.getAttribute("data-year") === state.year);
     });
+    syncQuick();
   }
+
+  /* 적극추천 모아보기: 목록 보기 + 만족도 '적극추천'만 남긴 상태인지 */
+  function quickActive(){
+    return state.view === "list" && state.sat === QUICK_SAT &&
+           !state.genre && !state.year && !state.q;
+  }
+  function syncQuick(){
+    var b = $("quickPick"); if (!b) return;
+    var on = quickActive();
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  function clearFilters(){
+    state.genre = null; state.year = null; state.q = "";
+    $("q").value = ""; $("clr").style.display = "none";
+  }
+  $("quickPick").addEventListener("click", function(){
+    if (quickActive()){
+      clearFilters(); state.sat = null;
+      syncPills(); setView("map");
+      track("quick_pick", { on: false });
+    } else {
+      clearFilters(); state.sat = QUICK_SAT;
+      syncPills(); setView("list");
+      track("quick_pick", { on: true, count: PICKS });
+    }
+  });
 
   function haystack(b){
     if (!b._h) b._h = (b.title + " " + b.author + " " + b.summary + " " + (b.review || "") + " " + (b.tags || []).join(" ")).toLowerCase();
@@ -592,6 +654,7 @@
       $("hint").textContent = hits + "권 표시 중";
     }
     if (animate) track("filter_change", {genre: state.genre || "all", sat: state.sat || "all", year: state.year || "all", query: state.q || ""});
+    syncQuick();
   }
 
   /* ---------------- map ---------------- */
@@ -939,8 +1002,45 @@
   }
 
   /* ---------------- modal ---------------- */
+  function bookUrl(id){
+    return location.origin + location.pathname + "?book=" + encodeURIComponent(id);
+  }
+  function setBookParam(id){
+    try { history.replaceState(null, "", id ? "?book=" + encodeURIComponent(id) : location.pathname); }
+    catch (err) {}
+  }
+  function copyLink(id, btn){
+    var url = bookUrl(id);
+    function done(){
+      if (btn){
+        var old = btn.innerHTML;
+        btn.classList.add("done");
+        btn.innerHTML = "✓ 복사됨";
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function(){ btn.classList.remove("done"); btn.innerHTML = old; }, 1600);
+      }
+      track("book_link_copy", { book: id });
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done();
+      else if (btn){ btn.innerHTML = "링크: " + url; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+  }
+
   function openBook(id, src){
     var b = byId[id]; if (!b) return;
+    currentId = b.id;
+    setBookParam(b.id);
     var sheet = document.querySelector(".sheet");
     var sims = (b.similar || []).map(function(sid){ return byId[sid]; }).filter(Boolean).slice(0, 3);
     sheet.innerHTML =
@@ -956,6 +1056,7 @@
           '<h2 class="mtitle" id="mtitle">' + esc(b.title) + '</h2>' +
           '<div class="mauthor">' + esc(b.author) + '</div>' +
           '<div class="mtags">' + (b.tags || []).map(function(t){ return '<span class="t">' + esc(t) + '</span>'; }).join("") + '</div>' +
+          '<div class="mact"><button class="copy" data-copy="' + b.id + '" aria-label="이 책 링크 복사">🔗 링크 복사</button></div>' +
           '<div class="msec"><h3>핵심 요약</h3><p>' + esc(b.summary) + '</p></div>' +
           (b.review && b.review.trim() ? '<div class="msec rev"><h3>내 한 줄 서평</h3><p>“' + esc(b.review) + '”</p></div>' : '') +
           (sims.length ? '<div class="msec"><h3>비슷한 책</h3><div class="msim">' + sims.map(function(s){
@@ -972,9 +1073,13 @@
   function closeModal(){
     $("modal").hidden = true;
     document.body.style.overflow = "";
+    currentId = null;
+    setBookParam(null);
   }
   $("modal").addEventListener("click", function(e){
     if (e.target.hasAttribute("data-close") || e.target.closest("[data-close]")) { closeModal(); return; }
+    var cp = e.target.closest("[data-copy]");
+    if (cp) { copyLink(cp.getAttribute("data-copy"), cp); return; }
     var g = e.target.closest("[data-goto]");
     if (g) { openBook(g.getAttribute("data-goto"), "similar"); }
   });
@@ -993,6 +1098,7 @@
     $("listView").hidden = v !== "list";
     if (v === "map") { requestAnimationFrame(function(){ fit(); }); }
     applyFilters(false);
+    syncQuick();
     track("view_change", { view: v });
   }
   $("tabMap").addEventListener("click", function(){ setView("map"); });

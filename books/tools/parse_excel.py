@@ -5,7 +5,7 @@
 """
 import sys, json, re
 import openpyxl
-from title_fix import fix_title
+from title_fix import fix_title, fix_author
 
 src = sys.argv[1]
 wb = openpyxl.load_workbook(src)
@@ -23,7 +23,7 @@ for ws in wb.worksheets:
         books.append({
             'year': year,
             'title': title,
-            'author': (r[2] or '').strip(),
+            'author': fix_author(r[2]),             # 저자 표기는 title_fix.py에서 교정
             'period': period,
             'satisfaction': (r[4] or '').strip(),
             'review': (r[5] or '').strip(),
