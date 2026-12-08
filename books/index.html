@@ -329,11 +329,11 @@
       border:1px solid var(--line); color:var(--muted); white-space:nowrap;
     }
     .badge.sat::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--faint); }
-    .badge.sat[data-s="적극추천"]{ color:var(--text); border-color:rgba(124,108,255,.5); background:rgba(124,108,255,.14); }
-    .badge.sat[data-s="적극추천"]::before{ background:#9a8cff; }
-    .badge.sat[data-s="추천"]::before{ background:#6fbb7d; }
-    .badge.sat[data-s="보통"]::before{ background:#999; }
-    .badge.sat[data-s="별로"]::before{ background:#c76b6b; }
+    .badge.sat[data-s="추천"]{ color:var(--text); border-color:rgba(124,108,255,.5); background:rgba(124,108,255,.14); }
+    .badge.sat[data-s="추천"]::before{ background:#9a8cff; }
+    .badge.sat[data-s="좋음"]::before{ background:#6fbb7d; }
+    .badge.sat[data-s="무난"]::before{ background:#999; }
+    .badge.sat[data-s="애매"]::before{ background:#c76b6b; }
     .badge.g[data-g="biz"]{ color:var(--c-biz); border-color:color-mix(in srgb, var(--c-biz) 40%, transparent); }
     .badge.g[data-g="tech"]{ color:var(--c-tech); border-color:color-mix(in srgb, var(--c-tech) 40%, transparent); }
     .badge.g[data-g="fic"]{ color:var(--c-fic); border-color:color-mix(in srgb, var(--c-fic) 40%, transparent); }
@@ -465,8 +465,8 @@
         <button id="tabMap" class="on" role="tab" aria-selected="true">도식 맵</button>
         <button id="tabList" role="tab" aria-selected="false">목록 보기</button>
       </div>
-      <button class="quick" id="quickPick" aria-pressed="false" title="목록 보기에서 적극추천한 책만 모아 봅니다">
-        <span class="star">★</span><span id="quickPickLabel">적극추천 모아보기</span>
+      <button class="quick" id="quickPick" aria-pressed="false" title="목록 보기에서 만족도 '추천'인 책만 모아 봅니다">
+        <span class="star">★</span><span id="quickPickLabel">추천 모아보기</span>
       </button>
       <div class="search">
         <input id="q" type="search" placeholder="제목·저자·요약으로 찾기" aria-label="검색" />
@@ -518,7 +518,7 @@
 (function(){
   "use strict";
 
-  var SATS = ["적극추천","추천","보통","별로"];
+  var SATS = ["추천","좋음","무난","애매"];   // 만족도 4단계 (높은 순)
   var state = {
     view: "map",
     genre: null,
@@ -527,7 +527,7 @@
     q: ""
   };
   var DATA = null, books = [], byId = {}, genres = {}, clusters = [], edges = [];
-  var QUICK_SAT = "적극추천", PICKS = 0, currentId = null;
+  var QUICK_SAT = "추천", PICKS = 0, currentId = null;
   var tf = { x: 0, y: 0, k: 1 }, fitK = 1;
   var W = 0, H = 0, PAD = 72;
 
@@ -549,16 +549,16 @@
 
     // stats
     var reviews = books.filter(function(b){ return b.review && b.review.trim(); }).length;
-    var picks = books.filter(function(b){ return b.sat === "적극추천"; }).length;
+    var picks = books.filter(function(b){ return b.sat === QUICK_SAT; }).length;
     PICKS = picks;
     $("quickPickLabel").innerHTML = QUICK_SAT + ' <span class="n">' + ko(picks) + '권</span> 모아보기';
     $("stats").innerHTML =
       '<span class="stat"><b>' + ko(books.length) + '</b>권</span>' +
       '<span class="stat"><b>2023</b>–<b>2026</b></span>' +
-      '<span class="stat">적극추천 <b>' + picks + '</b>권</span>' +
+      '<span class="stat">추천 <b>' + picks + '</b>권</span>' +
       '<span class="stat">한 줄 서평 <b>' + reviews + '</b>권</span>' +
       '<span class="stat">' + clusters.length + '개 지형</span>' +
-      '<span class="statsum"><b>' + ko(books.length) + '</b>권 · <b>2023</b>–<b>2026</b> · 적극추천 <b>' + picks + '</b>권</span>';
+      '<span class="statsum"><b>' + ko(books.length) + '</b>권 · <b>2023</b>–<b>2026</b> · 추천 <b>' + picks + '</b>권</span>';
 
     buildFilters();
     buildMap();
@@ -630,7 +630,7 @@
     syncQuick();
   }
 
-  /* 적극추천 모아보기: 목록 보기 + 만족도 '적극추천'만 남긴 상태인지 */
+  /* 추천 모아보기: 목록 보기 + 만족도 '추천'만 남긴 상태인지 */
   function quickActive(){
     return state.view === "list" && state.sat === QUICK_SAT &&
            !state.genre && !state.year && !state.q;
@@ -776,7 +776,7 @@
 
     // cards
     var html = books.map(function(b){
-      b._featured = b.sat === "적극추천";
+      b._featured = b.sat === QUICK_SAT;
       return '<button class="book' + (b._featured ? " featured" : "") + '" data-id="' + b.id + '" style="left:' + b._X + 'px;top:' + b._Y + 'px" ' +
         'aria-label="' + esc(b.title + ", " + b.author) + '">' +
         '<img src="' + b.cover + '" width="84" height="118" alt="" decoding="async">' +
@@ -825,7 +825,7 @@
     layoutLabels(zoomed);
   }
 
-  /* 지형 이름: 화면 좌표에 놓고, 좁은 화면(폰)에서는 이름끼리·적극추천 표지와 겹치지 않게 밀어낸다 */
+  /* 지형 이름: 화면 좌표에 놓고, 좁은 화면(폰)에서는 이름끼리·추천 표지와 겹치지 않게 밀어낸다 */
   function layoutLabels(zoomed){
     var bw = mapwrap.clientWidth, bh = mapwrap.clientHeight;
     var narrow = bw < 760, list = [];
@@ -869,7 +869,7 @@
           }
         }
       }
-      for (i = 0; i < list.length; i++){                // 적극추천 표지는 덮지 않게
+      for (i = 0; i < list.length; i++){                // 추천 표지는 덮지 않게
         for (j = 0; j < obstacles.length; j++){
           var l = list[i], o = obstacles[j];
           var ox2 = (l.w + o.w) / 2 + 3 - Math.abs(l.x - o.x);

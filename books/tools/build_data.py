@@ -4,6 +4,7 @@ import json, math, os, re, sys, random
 sys.path.insert(0, '.')
 from authored import A
 from title_fix import fix_title, fix_author
+from sat_scale import fix_sat, SAT_LEVELS
 
 raw = json.load(open('raw.json'))
 matched = json.load(open('matched.json'))
@@ -24,7 +25,7 @@ CENTERS = {
     'life': (55, 430, 255),
 }
 
-SAT_ORDER = {'적극추천': 0, '추천': 1, '보통': 2, '별로': 3}
+SAT_ORDER = {s: i for i, s in enumerate(SAT_LEVELS)}   # 추천 0 · 좋음 1 · 무난 2 · 애매 3
 
 def norm_period(p):
     p = str(p).strip()
@@ -45,7 +46,7 @@ for i, b in enumerate(raw):
     bid = f"{b['year']}-{i:03d}"
     books.append({
         'id': bid, 'year': b['year'], 'title': title, 'author': author,
-        'period': norm_period(b['period']), 'sat': b['satisfaction'], 'review': b['review'],
+        'period': norm_period(b['period']), 'sat': fix_sat(b['satisfaction']), 'review': b['review'],
         'summary': a['sum'], 'genre': a['g'], 'tags': a['tags'],
         'cover': f"covers/{bid}.webp",
     })

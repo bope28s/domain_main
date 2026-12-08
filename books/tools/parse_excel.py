@@ -2,6 +2,10 @@
 """읽은 책 엑셀 → raw.json (build_data.py 입력)
 
 사용: python3 parse_excel.py "../../../attachments/<날짜>/읽은 책 목록_*.xlsx"
+
+만족도는 엑셀에 적힌 이름 그대로 넣는다. 등급 이름 변환(적극추천→추천 등)은
+build_data.py에서 fix_sat()으로 딱 한 번만 한다. 여기서도 바꾸면 raw.json의
+'추천'(옛 2단계)이 빌드 때 '좋음'으로 또 바뀌는 이중 변환이 생긴다.
 """
 import sys, json, re
 import openpyxl
@@ -25,7 +29,7 @@ for ws in wb.worksheets:
             'title': title,
             'author': fix_author(r[2]),             # 저자 표기는 title_fix.py에서 교정
             'period': period,
-            'satisfaction': (r[4] or '').strip(),
+            'satisfaction': (r[4] or '').strip(),  # 엑셀 표기 그대로 (이름 변환은 build_data.py)
             'review': (r[5] or '').strip(),
         })
 json.dump(books, open('raw.json', 'w'), ensure_ascii=False, indent=1)

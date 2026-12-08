@@ -113,6 +113,8 @@
     }
     .card h2{ margin:0 0 10px; font-size: 16px; letter-spacing:-0.01em; }
     .card p{ margin:0; color:var(--muted); line-height:1.7; }
+    /* 그리드 아래 한 줄을 다 쓰는 카드 */
+    .card.wide{ grid-column: 1 / -1; }
 
     .project{
       margin-top: 14px;
@@ -194,34 +196,7 @@
       <div class="grid">
         <section class="card">
           <h2>Project</h2>
-          <p>가족을 위한 작은 게임과, 읽고 만든 기록을 모았습니다.</p>
-
-          <div class="category">
-            <div class="category-head">
-              <span class="category-title">Reading</span>
-              <span class="category-count">1</span>
-              <span class="category-line" aria-hidden="true"></span>
-            </div>
-
-            <div class="category-body">
-              <div class="project">
-                <a href="/books/" aria-label="읽은 책 기록 열기" data-project="읽은 책 기록" data-project-group="Reading">
-                  <div>
-                    <div class="p-title">읽은 책 기록</div>
-                    <div class="p-desc">
-                      2023년부터 읽은 95권의 책. 표지 지도에서 취향의 지형을 보고, 책마다 핵심 요약과 한 줄 서평을 봅니다.
-                    </div>
-                    <div class="tagrow">
-                      <div class="tag">Books</div>
-                      <div class="tag">Archive</div>
-                      <div class="tag">2023–2026</div>
-                    </div>
-                  </div>
-                  <div class="arrow" aria-hidden="true">→</div>
-                </a>
-              </div>
-            </div>
-          </div>
+          <p>가족이 함께 하는 작은 게임들.</p>
 
           <div class="category">
             <div class="category-head">
@@ -281,6 +256,38 @@
             </a>
           </div>
         </aside>
+
+        <section class="card wide">
+          <h2>Archive</h2>
+          <p>읽고 만든 기록을 모았습니다.</p>
+
+          <div class="category">
+            <div class="category-head">
+              <span class="category-title">Reading</span>
+              <span class="category-count">1</span>
+              <span class="category-line" aria-hidden="true"></span>
+            </div>
+
+            <div class="category-body">
+              <div class="project">
+                <a href="/books/" aria-label="읽은 책 기록 열기" data-project="읽은 책 기록" data-project-group="Reading">
+                  <div>
+                    <div class="p-title">읽은 책 기록</div>
+                    <div class="p-desc">
+                      2023년부터 읽은 95권의 책. 표지 지도에서 취향의 지형을 보고, 책마다 핵심 요약과 한 줄 서평을 봅니다.
+                    </div>
+                    <div class="tagrow">
+                      <div class="tag">Books</div>
+                      <div class="tag">Archive</div>
+                      <div class="tag">2023–2026</div>
+                    </div>
+                  </div>
+                  <div class="arrow" aria-hidden="true">→</div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <footer>
