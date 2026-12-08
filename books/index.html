@@ -204,7 +204,7 @@
     /* overview: featured covers + dots */
     .mapwrap:not(.zoomed) .book:not(.featured) img{ opacity:0; pointer-events:none; }
     .mapwrap:not(.zoomed) .book:not(.featured) .dot{ display:block; }
-    .mapwrap:not(.zoomed) .book.featured img{ width:100px; height:140px; }
+    .mapwrap:not(.zoomed) .book.featured img{ width:92px; height:128px; }
     .mapwrap.zoomed .book .bt{ display:block; }
     .book.dim{ opacity:.14; pointer-events:none; }
     .book.hit img{ box-shadow:0 0 0 2px rgba(124,108,255,.85), 0 10px 24px rgba(0,0,0,.4); }
@@ -391,7 +391,7 @@
           <div id="cards"></div>
         </div>
         <div class="labels" id="labels"></div>
-        <div class="mapHint" id="hint">끌어서 이동 · 휠/핀치로 확대 · 표지를 눌러 상세 보기</div>
+        <div class="mapHint" id="hint">끌어서 이동 · ⌘/Ctrl+휠·핀치로 확대 · 표지를 눌러 상세 보기</div>
         <div class="mapHud">
           <button id="zin" aria-label="확대">+</button>
           <button id="zout" aria-label="축소">−</button>
@@ -570,7 +570,7 @@
     if (hits === 0){
       $("hint").textContent = "조건에 맞는 책이 없습니다";
     } else if (!(state.genre || state.sat || state.year || state.q)) {
-      $("hint").textContent = "끌어서 이동 · 휠/핀치로 확대 · 표지를 눌러 상세 보기";
+      $("hint").textContent = "끌어서 이동 · ⌘/Ctrl+휠·핀치로 확대 · 표지를 눌러 상세 보기";
     } else {
       $("hint").textContent = hits + "권 표시 중";
     }
@@ -599,7 +599,7 @@
     // blobs
     blobsEl.innerHTML = clusters.map(function(c){
       return '<div class="blob" data-g="' + c.id + '" style="left:' + c._X + 'px;top:' + c._Y + 'px;width:' + (c.rx * 2) + 'px;height:' + (c.ry * 2) + 'px;' +
-        'background:radial-gradient(closest-side, color-mix(in srgb, var(--c-' + c.id + ') 16%, transparent), transparent 78%);"></div>';
+        'background:radial-gradient(closest-side, color-mix(in srgb, var(--c-' + c.id + ') 22%, transparent), transparent 78%);"></div>';
     }).join("");
 
     // edges
@@ -760,6 +760,7 @@
     window.addEventListener("pointercancel", up);
 
     mapwrap.addEventListener("wheel", function(e){
+      if (!(e.ctrlKey || e.metaKey)) return;   // 일반 휠은 페이지 스크롤
       e.preventDefault();
       zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
     }, { passive: false });
