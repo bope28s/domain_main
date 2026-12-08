@@ -204,7 +204,7 @@
     /* overview: featured covers + dots */
     .mapwrap:not(.zoomed) .book:not(.featured) img{ opacity:0; pointer-events:none; }
     .mapwrap:not(.zoomed) .book:not(.featured) .dot{ display:block; }
-    .mapwrap:not(.zoomed) .book.featured img{ width:92px; height:128px; }
+    .mapwrap:not(.zoomed) .book.featured img{ width:100px; height:140px; }
     .mapwrap.zoomed .book .bt{ display:block; }
     .book.dim{ opacity:.14; pointer-events:none; }
     .book.hit img{ box-shadow:0 0 0 2px rgba(124,108,255,.85), 0 10px 24px rgba(0,0,0,.4); }
@@ -658,8 +658,12 @@
     mapwrap.classList.toggle("zoomed", zoomed);
     clusters.forEach(function(c){
       if (!c._el) return;
-      var sx = c._X * tf.k + tf.x, sy = (c._Y - c.ry * 0.92) * tf.k + tf.y;
-      c._el.style.transform = "translate(" + sx + "px," + sy + "px) translate(-50%,-100%)";
+      var sx = c._X * tf.k + tf.x;
+      var sy = (c._Y - c.ry * 0.80) * tf.k + tf.y;
+      var half = c._el.offsetWidth / 2 + 6;
+      sx = Math.max(half, Math.min(sx, mapwrap.clientWidth - half));
+      sy = Math.max(18, Math.min(sy, mapwrap.clientHeight - 18));
+      c._el.style.transform = "translate(" + sx + "px," + sy + "px) translate(-50%,-50%)";
       c._el.style.opacity = zoomed ? 0 : 1;
       c._el.style.pointerEvents = zoomed ? "none" : "auto";
     });
