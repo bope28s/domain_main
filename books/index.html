@@ -463,7 +463,7 @@
     buildMap();
     buildList();
     applyFilters(false);
-    fit();
+    fit(false);
     $("y").textContent = new Date().getFullYear();
   }
 
@@ -603,7 +603,7 @@
     // blobs
     blobsEl.innerHTML = clusters.map(function(c){
       return '<div class="blob" data-g="' + c.id + '" style="left:' + c._X + 'px;top:' + c._Y + 'px;width:' + (c.rx * 2) + 'px;height:' + (c.ry * 2) + 'px;' +
-        'background:radial-gradient(closest-side, color-mix(in srgb, var(--c-' + c.id + ') 22%, transparent), transparent 78%);"></div>';
+        'background:radial-gradient(closest-side, color-mix(in srgb, var(--c-' + c.id + ') 26%, transparent), transparent 78%);"></div>';
     }).join("");
 
     // edges
@@ -673,12 +673,18 @@
     });
   }
 
-  function fit(){
+  function fit(all){
     var rect = mapwrap.getBoundingClientRect();
     fitK = Math.min(rect.width / W, rect.height / H) * 0.94;
-    tf.k = fitK;
-    tf.x = (rect.width - W * tf.k) / 2;
-    tf.y = (rect.height - H * tf.k) / 2;
+    if (!all && rect.width < 760){
+      // 좁은 화면에서는 지도 가운데를 조금 확대해 시작
+      var kz = Math.min(rect.width / (W * 0.62), rect.height / (H * 0.62));
+      tf.k = Math.max(fitK, Math.min(kz, fitK * 2.4));
+    } else {
+      tf.k = fitK;
+    }
+    tf.x = rect.width / 2 - (W / 2) * tf.k;
+    tf.y = rect.height / 2 - (H / 2) * tf.k;
     render();
   }
 
@@ -786,7 +792,7 @@
       var r = mapwrap.getBoundingClientRect();
       zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.35);
     });
-    $("zfit").addEventListener("click", fit);
+    $("zfit").addEventListener("click", function(){ fit(true); });
 
     window.addEventListener("resize", function(){
       if (state.view !== "map") return;
@@ -794,7 +800,7 @@
       var rect = mapwrap.getBoundingClientRect();
       fitK = Math.min(rect.width / W, rect.height / H) * 0.94;
       if (Math.abs(ratio - 1) < 0.02){
-        fit();
+        fit(state.view === "map" && window.innerWidth >= 760 ? true : false);
       } else {
         tf.k = fitK * ratio;
         tf.x = rect.width / 2 - (W / 2) * tf.k;
@@ -886,7 +892,7 @@
     if (g) { openBook(g.getAttribute("data-goto"), "similar"); }
   });
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape") { if (!$("modal").hidden) closeModal(); else fit(); }
+    if (e.key === "Escape") { if (!$("modal").hidden) closeModal(); else fit(true); }
   });
 
   /* ---------------- view toggle & search ---------------- */
@@ -898,7 +904,7 @@
     $("tabList").setAttribute("aria-selected", v === "list");
     $("mapView").hidden = v !== "map";
     $("listView").hidden = v !== "list";
-    if (v === "map") { requestAnimationFrame(fit); }
+    if (v === "map") { requestAnimationFrame(function(){ fit(false); }); }
     applyFilters(false);
     track("view_change", { view: v });
   }
