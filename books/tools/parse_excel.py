@@ -1,0 +1,31 @@
+# -*- coding: utf-8 -*-
+"""읽은 책 엑셀 → raw.json (build_data.py 입력)
+
+사용: python3 parse_excel.py "../../../attachments/<날짜>/읽은 책 목록_*.xlsx"
+"""
+import sys, json, re
+import openpyxl
+
+src = sys.argv[1]
+wb = openpyxl.load_workbook(src)
+books = []
+for ws in wb.worksheets:
+    year = int(re.sub(r'\D', '', ws.title))
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        title = (r[1] or '').strip()
+        if not title:
+            continue
+        period = str(r[3]).strip()
+        m = re.match(r'^(\d{2})\.(\d)$', period)
+        if m and m.group(2) == '1':      # 엑셀의 23.1 은 10월
+            period = m.group(1) + '.10'
+        books.append({
+            'year': year,
+            'title': title,
+            'author': (r[2] or '').strip(),
+            'period': period,
+            'satisfaction': (r[4] or '').strip(),
+            'review': (r[5] or '').strip(),
+        })
+json.dump(books, open('raw.json', 'w'), ensure_ascii=False, indent=1)
+print(len(books), 'books -> raw.json')
