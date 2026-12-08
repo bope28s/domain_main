@@ -1058,7 +1058,7 @@
           '<div class="mtags">' + (b.tags || []).map(function(t){ return '<span class="t">' + esc(t) + '</span>'; }).join("") + '</div>' +
           '<div class="mact"><button class="copy" data-copy="' + b.id + '" aria-label="이 책 링크 복사">🔗 링크 복사</button></div>' +
           '<div class="msec"><h3>핵심 요약</h3><p>' + esc(b.summary) + '</p></div>' +
-          (b.review && b.review.trim() ? '<div class="msec rev"><h3>내 한 줄 서평</h3><p>“' + esc(b.review) + '”</p></div>' : '') +
+          (b.review && b.review.trim() ? '<div class="msec rev"><h3>한 줄 서평</h3><p>“' + esc(b.review) + '”</p></div>' : '') +
           (sims.length ? '<div class="msec"><h3>비슷한 책</h3><div class="msim">' + sims.map(function(s){
             return '<button data-goto="' + s.id + '"><img src="' + s.cover + '" alt=""><span>' + esc(s.title) + '</span></button>';
           }).join("") + '</div></div>' : '') +
