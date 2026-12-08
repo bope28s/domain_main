@@ -1,0 +1,616 @@
+{
+ "2023-000": {
+  "page": 236,
+  "matched_title": "아몬드 (무선)",
+  "matched_author": "손원평",
+  "note": "읽은 시기(23.03)의 판본인 2017-03 아몬드 (무선) 기준 236쪽과 그 판본 표지로 맞췄다. 이후 판본(2023-07 아몬드)은 314쪽(+78쪽)이다.",
+  "read_edition": {
+   "title": "아몬드 (무선)",
+   "pub": "2017-03",
+   "itemId": "106366621"
+  },
+  "newer_edition": {
+   "itemId": "318933239",
+   "title": "아몬드",
+   "pub": "2023-07",
+   "page": 314
+  }
+ },
+ "2023-001": {
+  "page": 284,
+  "matched_title": "숨결이 바람 될 때",
+  "matched_author": "폴 칼라니티",
+  "note": ""
+ },
+ "2023-002": {
+  "page": 280,
+  "matched_title": "만일 내가 인생을 다시 산다면 (35만 부 기념 스페셜 에디션)",
+  "matched_author": "김혜남",
+  "note": ""
+ },
+ "2023-003": {
+  "page": 268,
+  "matched_title": "불편한 편의점 (벚꽃 에디션)",
+  "matched_author": "김호연",
+  "note": ""
+ },
+ "2023-004": {
+  "page": 191,
+  "matched_title": "인간 실격",
+  "matched_author": "다자이 오사무",
+  "note": ""
+ },
+ "2023-005": {
+  "page": 204,
+  "matched_title": "기분이 태도가 되지 않게",
+  "matched_author": "레몬심리",
+  "note": "읽은 시기(23.04)의 판본인 2020-07 기분이 태도가 되지 않게 기준 204쪽과 그 판본 표지로 맞췄다. 이후 판본(2025-11 기분이 태도가 되지 않게 (헬로키티 에디션, 미니북 한정판))도 204쪽으로 같다. 쪽수는 알라딘 전자책/오디오북 상품 페이지의 종이책 페이지수 표기값.",
+  "read_edition": {
+   "title": "기분이 태도가 되지 않게",
+   "pub": "2020-07",
+   "itemId": "244139735"
+  },
+  "newer_edition": {
+   "itemId": "408754695",
+   "title": "기분이 태도가 되지 않게 (헬로키티 에디션, 미니북 한정판)",
+   "pub": "2025-11",
+   "page": 204
+  }
+ },
+ "2023-006": {
+  "page": 1008,
+  "matched_title": "[세트] 서울 자가에 대기업 다니는 김 부장 이야기 1~3 세트 - 전3권",
+  "matched_author": "송희구",
+  "note": "3권 세트 표지 항목 — 권별 쪽수 1권 296 + 2권 344 + 3권 368 = 1008쪽 (알라딘 세트 표기 1008쪽과 일치). 읽은 쪽수는 3권 합계로 계산."
+ },
+ "2023-007": {
+  "page": 307,
+  "matched_title": "대화의 밀도",
+  "matched_author": "류재언",
+  "note": ""
+ },
+ "2023-008": {
+  "page": 528,
+  "matched_title": "꼬리에 꼬리를 무는 한국경제사",
+  "matched_author": "김정인",
+  "note": ""
+ },
+ "2023-009": {
+  "page": 320,
+  "matched_title": "이기적인 팀장 사용 설명서",
+  "matched_author": "박중근",
+  "note": ""
+ },
+ "2023-010": {
+  "page": 216,
+  "matched_title": "이나모리 가즈오의 마지막 수업",
+  "matched_author": "이나모리 가즈오",
+  "note": ""
+ },
+ "2023-011": {
+  "page": 264,
+  "matched_title": "장사의 神 (200쇄 기념 블랙 에디션)",
+  "matched_author": "우노 다카시",
+  "note": ""
+ },
+ "2023-012": {
+  "page": 200,
+  "matched_title": "그래서 브랜딩이 필요합니다",
+  "matched_author": "전우성",
+  "note": "읽은 시기(23.09)의 판본인 2021-10 그래서 브랜딩이 필요합니다 기준 200쪽과 그 판본 표지로 맞췄다. 이후 판본(2025-01 그래서 브랜딩이 필요합니다)은 248쪽(+48쪽)이다.",
+  "read_edition": {
+   "title": "그래서 브랜딩이 필요합니다",
+   "pub": "2021-10",
+   "itemId": "281994590"
+  },
+  "newer_edition": {
+   "itemId": "355193433",
+   "title": "그래서 브랜딩이 필요합니다",
+   "pub": "2025-01",
+   "page": 248
+  }
+ },
+ "2023-013": {
+  "page": 344,
+  "matched_title": "내가 가진 것을 세상이 원하게 하라",
+  "matched_author": "최인아",
+  "note": ""
+ },
+ "2023-014": {
+  "page": 428,
+  "matched_title": "취향을 설계하는 곳, 츠타야",
+  "matched_author": "마스다 무네아키",
+  "note": ""
+ },
+ "2023-015": {
+  "page": 480,
+  "matched_title": "위기의 역사",
+  "matched_author": "오건영",
+  "note": ""
+ },
+ "2023-016": {
+  "page": 344,
+  "matched_title": "데이터 분석가의 숫자유감",
+  "matched_author": "권정민",
+  "note": ""
+ },
+ "2023-017": {
+  "page": 248,
+  "matched_title": "언어의 높이뛰기",
+  "matched_author": "신지영",
+  "note": ""
+ },
+ "2023-018": {
+  "page": 356,
+  "matched_title": "부의 삼각형",
+  "matched_author": "그릿 권은진",
+  "note": ""
+ },
+ "2023-019": {
+  "page": 340,
+  "matched_title": "시대예보: 핵개인의 시대",
+  "matched_author": "송길영",
+  "note": ""
+ },
+ "2023-020": {
+  "page": 736,
+  "matched_title": "세이노의 가르침 (화이트 에디션)",
+  "matched_author": "세이노(SayNo)",
+  "note": ""
+ },
+ "2023-021": {
+  "page": 256,
+  "matched_title": "슈퍼노멀",
+  "matched_author": "주언규",
+  "note": ""
+ },
+ "2023-022": {
+  "page": 240,
+  "matched_title": "빅데이터 시대, 성과를 이끌어 내는 데이터 문해력",
+  "matched_author": "카시와기 요시키",
+  "note": ""
+ },
+ "2023-023": {
+  "page": 280,
+  "matched_title": "로지컬 씽킹",
+  "matched_author": "데루야 하나코",
+  "note": "알라딘 해당 상품 페이지가 전자책/오디오북이라 '종이책 페이지수' 표기값으로 확인"
+ },
+ "2023-024": {
+  "page": 565,
+  "matched_title": "이기적 직원들이 만드는 최고의 회사",
+  "matched_author": "유호현",
+  "note": ""
+ },
+ "2023-025": {
+  "page": 212,
+  "matched_title": "원인과 결과의 경제학",
+  "matched_author": "나카무로 마키코",
+  "note": "알라딘 해당 상품 페이지가 전자책/오디오북이라 '종이책 페이지수' 표기값으로 확인"
+ },
+ "2023-026": {
+  "page": 412,
+  "matched_title": "가짜 노동",
+  "matched_author": "아네르스 포그 옌센",
+  "note": ""
+ },
+ "2023-027": {
+  "page": 284,
+  "matched_title": "그냥 하지 말라",
+  "matched_author": "송길영",
+  "note": ""
+ },
+ "2023-028": {
+  "page": 288,
+  "matched_title": "상상하지 말라",
+  "matched_author": "송길영",
+  "note": ""
+ },
+ "2023-029": {
+  "page": 252,
+  "matched_title": "죽은 자의 집 청소",
+  "matched_author": "김완",
+  "note": ""
+ },
+ "2024-030": {
+  "page": 312,
+  "matched_title": "나는 나로 살기로 했다 (10주년 기념 완전판)",
+  "matched_author": "김수현",
+  "note": ""
+ },
+ "2024-031": {
+  "page": 216,
+  "matched_title": "여행의 이유",
+  "matched_author": "김영하",
+  "note": "읽은 시기(24.01)의 판본인 2019-04 여행의 이유 기준 216쪽과 그 판본 표지로 맞췄다. 이후 판본(2024-04 여행의 이유 (개정증보판))은 260쪽(+44쪽)이다.",
+  "read_edition": {
+   "title": "여행의 이유",
+   "pub": "2019-04",
+   "itemId": "188276096"
+  },
+  "newer_edition": {
+   "itemId": "337633173",
+   "title": "여행의 이유 (개정증보판)",
+   "pub": "2024-04",
+   "page": 260
+  }
+ },
+ "2024-032": {
+  "page": 408,
+  "matched_title": "공간이 만든 공간",
+  "matched_author": "유현준",
+  "note": ""
+ },
+ "2024-033": {
+  "page": 308,
+  "matched_title": "와인에 몹시 진심입니다만,",
+  "matched_author": "임승수",
+  "note": ""
+ },
+ "2024-034": {
+  "page": 464,
+  "matched_title": "도둑맞은 집중력",
+  "matched_author": "요한 하리",
+  "note": ""
+ },
+ "2024-035": {
+  "page": 280,
+  "matched_title": "나를 소모하지 않는 현명한 태도에 관하여",
+  "matched_author": "마티아스 뇔케",
+  "note": ""
+ },
+ "2024-036": {
+  "page": 264,
+  "matched_title": "솔직히 당신 열정엔 관심 없어요",
+  "matched_author": "문현웅",
+  "note": ""
+ },
+ "2024-037": {
+  "page": 236,
+  "matched_title": "예쁘게 말하는 네가 좋다",
+  "matched_author": "김범준",
+  "note": ""
+ },
+ "2024-038": {
+  "page": 428,
+  "matched_title": "목적으로 승리하는 기업",
+  "matched_author": "머린 번즈",
+  "note": ""
+ },
+ "2024-039": {
+  "page": 324,
+  "matched_title": "평균의 종말",
+  "matched_author": "토드 로즈",
+  "note": ""
+ },
+ "2024-040": {
+  "page": 396,
+  "matched_title": "다크호스",
+  "matched_author": "토드 로즈",
+  "note": "알라딘 해당 상품 페이지가 전자책/오디오북이라 '종이책 페이지수' 표기값으로 확인"
+ },
+ "2024-041": {
+  "page": 364,
+  "matched_title": "게으르다는 착각",
+  "matched_author": "데번 프라이스",
+  "note": ""
+ },
+ "2024-042": {
+  "page": 408,
+  "matched_title": "데이터 드리븐 리포트",
+  "matched_author": "이상석",
+  "note": ""
+ },
+ "2024-043": {
+  "page": 364,
+  "matched_title": "공간의 미래",
+  "matched_author": "유현준",
+  "note": ""
+ },
+ "2024-044": {
+  "page": 256,
+  "matched_title": "그로스 해킹",
+  "matched_author": "양승화",
+  "note": ""
+ },
+ "2024-045": {
+  "page": 228,
+  "matched_title": "있는 공간, 없는 공간",
+  "matched_author": "유정수",
+  "note": ""
+ },
+ "2024-046": {
+  "page": 268,
+  "matched_title": "와인 심플",
+  "matched_author": "크리스틴 뮬크",
+  "note": ""
+ },
+ "2024-047": {
+  "page": 408,
+  "matched_title": "실리콘밸리의 팀장들",
+  "matched_author": "킴 스콧",
+  "note": ""
+ },
+ "2024-048": {
+  "page": 400,
+  "matched_title": "봉제인형 살인사건",
+  "matched_author": "다니엘 콜",
+  "note": ""
+ },
+ "2024-049": {
+  "page": 420,
+  "matched_title": "박태웅의 AI 강의 2025",
+  "matched_author": "박태웅",
+  "note": ""
+ },
+ "2024-050": {
+  "page": 424,
+  "matched_title": "신을 죽인 여자들",
+  "matched_author": "클라우디아 피녜이로",
+  "note": ""
+ },
+ "2025-051": {
+  "page": 340,
+  "matched_title": "시대예보: 호명사회",
+  "matched_author": "송길영",
+  "note": ""
+ },
+ "2025-052": {
+  "page": 132,
+  "matched_title": "이처럼 사소한 것들",
+  "matched_author": "클레어 키건",
+  "note": ""
+ },
+ "2025-053": {
+  "page": 656,
+  "matched_title": "칩 워, 누가 반도체 전쟁의 최후 승자가 될 것인가",
+  "matched_author": "크리스 밀러",
+  "note": ""
+ },
+ "2025-054": {
+  "page": 460,
+  "matched_title": "이원복 교수의 와인의 세계, 세계의 와인 1~2 세트 - 전2권",
+  "matched_author": "이원복",
+  "note": "2권 세트 표지 항목(1,2권) — 권별 쪽수 1권 228 + 2권 232 = 460쪽 (알라딘 세트 표기 460쪽과 일치). 읽은 쪽수는 2권 합계로 계산."
+ },
+ "2025-055": {
+  "page": 308,
+  "matched_title": "듀얼 브레인",
+  "matched_author": "이선 몰릭",
+  "note": ""
+ },
+ "2025-056": {
+  "page": 400,
+  "matched_title": "멋진 신세계",
+  "matched_author": "올더스 헉슬리",
+  "note": ""
+ },
+ "2025-057": {
+  "page": 288,
+  "matched_title": "어른의 행복은 조용하다 (40만 부 기념 스페셜 리커버)",
+  "matched_author": "태수",
+  "note": ""
+ },
+ "2025-058": {
+  "page": 604,
+  "matched_title": "행동경제학",
+  "matched_author": "리처드 H. 탈러",
+  "note": ""
+ },
+ "2025-059": {
+  "page": 332,
+  "matched_title": "나는 북경의 택배기사입니다",
+  "matched_author": "후안옌",
+  "note": ""
+ },
+ "2025-060": {
+  "page": 456,
+  "matched_title": "좋은 기업을 넘어 위대한 기업으로 (20주년 뉴에디션)",
+  "matched_author": "짐 콜린스",
+  "note": ""
+ },
+ "2025-061": {
+  "page": 520,
+  "matched_title": "좋은 리더를 넘어 위대한 리더로",
+  "matched_author": "빌 레지어",
+  "note": ""
+ },
+ "2025-062": {
+  "page": 360,
+  "matched_title": "시대예보: 경량문명의 탄생 (시리즈 30만부 기념 리커버 한정판)",
+  "matched_author": "송길영",
+  "note": ""
+ },
+ "2025-063": {
+  "page": 684,
+  "matched_title": "넥서스",
+  "matched_author": "유발 하라리",
+  "note": ""
+ },
+ "2025-064": {
+  "page": 276,
+  "matched_title": "한국의 미래",
+  "matched_author": "박석중",
+  "note": ""
+ },
+ "2025-065": {
+  "page": 364,
+  "matched_title": "디테일리즘",
+  "matched_author": "조정욱",
+  "note": ""
+ },
+ "2025-066": {
+  "page": 424,
+  "matched_title": "2026 한국이 열광할 세계 트렌드",
+  "matched_author": "KOTRA",
+  "note": ""
+ },
+ "2025-067": {
+  "page": 292,
+  "matched_title": "부의 심리학",
+  "matched_author": "김경일",
+  "note": ""
+ },
+ "2025-068": {
+  "page": 223,
+  "matched_title": "Harry Potter and the Philosopher's Stone",
+  "matched_author": "J.K. Rowling",
+  "note": "영문 원서 알라딘 등록 판본(ISBN 일치) 기준 쪽수"
+ },
+ "2025-069": {
+  "page": 251,
+  "matched_title": "Harry Potter and the Chamber of Secrets",
+  "matched_author": "J.K. Rowling",
+  "note": "영문 원서 알라딘 등록 판본(ISBN 일치) 기준 쪽수"
+ },
+ "2025-070": {
+  "page": 320,
+  "matched_title": "Harry Potter and the Prisoner of Azkaban",
+  "matched_author": "J.K. Rowling",
+  "note": "영문 원서 알라딘 등록 판본(ISBN 일치) 기준 쪽수"
+ },
+ "2026-071": {
+  "page": 520,
+  "matched_title": "소스 코드: 더 비기닝",
+  "matched_author": "빌 게이츠",
+  "note": ""
+ },
+ "2026-072": {
+  "page": 264,
+  "matched_title": "일의 감각",
+  "matched_author": "조수용",
+  "note": ""
+ },
+ "2026-073": {
+  "page": 552,
+  "matched_title": "마침내 특이점이 시작된다",
+  "matched_author": "레이 커즈와일",
+  "note": ""
+ },
+ "2026-074": {
+  "page": 484,
+  "matched_title": "팩트풀니스 (50만 부 뉴에디션)",
+  "matched_author": "안나 로슬링 뢴룬드",
+  "note": ""
+ },
+ "2026-075": {
+  "page": 636,
+  "matched_title": "워런 버핏과 찰리 멍거",
+  "matched_author": "찰리 멍거",
+  "note": ""
+ },
+ "2026-076": {
+  "page": 372,
+  "matched_title": "아비투스 (양장)",
+  "matched_author": "도리스 메르틴",
+  "note": ""
+ },
+ "2026-077": {
+  "page": 320,
+  "matched_title": "안녕이라 그랬어",
+  "matched_author": "김애란",
+  "note": ""
+ },
+ "2026-078": {
+  "page": 280,
+  "matched_title": "다시, 초격차",
+  "matched_author": "권오현",
+  "note": ""
+ },
+ "2026-079": {
+  "page": 240,
+  "matched_title": "이중 하나는 거짓말",
+  "matched_author": "김애란",
+  "note": ""
+ },
+ "2026-080": {
+  "page": 296,
+  "matched_title": "박곰희 연금 부자 수업",
+  "matched_author": "박곰희",
+  "note": ""
+ },
+ "2026-081": {
+  "page": 368,
+  "matched_title": "혼모노",
+  "matched_author": "성해나",
+  "note": ""
+ },
+ "2026-082": {
+  "page": 556,
+  "matched_title": "강물이 멈춘 날",
+  "matched_author": "월리 램",
+  "note": ""
+ },
+ "2026-083": {
+  "page": 316,
+  "matched_title": "역행자",
+  "matched_author": "자청",
+  "note": ""
+ },
+ "2026-084": {
+  "page": 728,
+  "matched_title": "생각에 관한 생각",
+  "matched_author": "대니얼 카너먼",
+  "note": ""
+ },
+ "2026-085": {
+  "page": 248,
+  "matched_title": "AI 이후의 미래 어떻게 될 것인가",
+  "matched_author": "제이슨 솅커",
+  "note": ""
+ },
+ "2026-086": {
+  "page": 312,
+  "matched_title": "건너가는 자",
+  "matched_author": "최진석",
+  "note": ""
+ },
+ "2026-087": {
+  "page": 328,
+  "matched_title": "권력중독",
+  "matched_author": "카르스텐 셰르물리",
+  "note": ""
+ },
+ "2026-088": {
+  "page": 328,
+  "matched_title": "가위는 왜 가위처럼 생겼을까",
+  "matched_author": "유키 치요코",
+  "note": ""
+ },
+ "2026-089": {
+  "page": 232,
+  "matched_title": "낯섦과 공존",
+  "matched_author": "김태원",
+  "note": ""
+ },
+ "2026-090": {
+  "page": 364,
+  "matched_title": "경험의 멸종",
+  "matched_author": "크리스틴 로젠",
+  "note": ""
+ },
+ "2026-091": {
+  "page": 784,
+  "matched_title": "총 균 쇠",
+  "matched_author": "재레드 다이아몬드",
+  "note": ""
+ },
+ "2026-092": {
+  "page": 204,
+  "matched_title": "길을 찾는 책 도덕경",
+  "matched_author": "노자",
+  "note": ""
+ },
+ "2026-093": {
+  "page": 252,
+  "matched_title": "싯다르타",
+  "matched_author": "헤르만 헤세",
+  "note": ""
+ },
+ "2026-094": {
+  "page": 332,
+  "matched_title": "작별하지 않는다",
+  "matched_author": "한강",
+  "note": ""
+ }
+}

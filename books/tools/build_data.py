@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """books.json 빌드: Excel 파싱 결과 + 직접 작성한 요약/태그 + 커버 + 클러스터 레이아웃"""
 import json, math, os, re, sys, random
+from datetime import date
 sys.path.insert(0, '.')
 from authored import A
 from title_fix import fix_title, fix_author
@@ -8,6 +9,10 @@ from sat_scale import fix_sat, SAT_LEVELS
 
 raw = json.load(open('raw.json'))
 matched = json.load(open('matched.json'))
+# tools/ 어디서 실행해도 저장소의 books/pagecounts.json 을 찾도록 경로를 잡는다
+_here = os.path.dirname(os.path.abspath(__file__))
+PAGECOUNTS = os.path.normpath(os.path.join(_here, '..', 'pagecounts.json'))
+pagecounts = json.load(open(PAGECOUNTS)) if os.path.exists(PAGECOUNTS) else {}
 
 GENRES = {
     'biz':  {'name': '경영·경제·투자', 'short': '경영·경제', 'color': '#6c7bff'},
@@ -49,6 +54,8 @@ for i, b in enumerate(raw):
         'period': norm_period(b['period']), 'sat': fix_sat(b['satisfaction']), 'review': b['review'],
         'summary': a['sum'], 'genre': a['g'], 'tags': a['tags'],
         'cover': f"covers/{bid}.webp",
+        # 쪽수는 pagecounts.json(읽은 당시 판본 기준)에서 가져온다. 아직 없으면 null.
+        'page': (pagecounts.get(bid) or {}).get('page'),
     })
 
 def author_tokens(s):
@@ -225,7 +232,7 @@ for b in books:
     del b['_at'], b['_tg']
 
 data = {
-    'updated': '2026-12-08',
+    'updated': date.today().isoformat(),
     'total': len(books),
     'years': [2023, 2024, 2025, 2026],
     'genres': [{'id': k, 'name': v['name'], 'short': v['short'], 'color': v['color']} for k, v in GENRES.items()],

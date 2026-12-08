@@ -25,6 +25,7 @@
       "genre": "fic",             // biz | tech | fic | hum | life
       "tags": ["한국소설", "계급", "단편", "문장"],
       "cover": "covers/2026-077.webp",
+      "page": 280,                 // 쪽수 (읽은 당시 판본 기준, pagecounts.json 에서 병합)
       "x": -204.5, "y": 231.8,    // 지도 좌표(월드 단위)
       "similar": ["2026-079", "2026-081", "2026-094"]
     }
@@ -70,6 +71,25 @@ python3 build_data.py          # → ../books.json (요약·태그는 authored.p
 엑셀에 적힌 제목의 오타는 `title_fix.py`의 `TITLE_FIXES`에, 저자 표기는 `AUTHOR_FIXES`에 넣어 두면 `parse_excel.py`(파싱)와 `build_data.py`(books.json 생성) 양쪽에서 교정됩니다. 교정된 제목이 `authored.py`의 키가 되므로, 오타를 고칠 때는 `TITLE_FIXES`와 `authored.py` 키를 함께 맞춰 주세요.
 
 `build_data.py`는 요약·태그와 저자로 유사도를 계산하고, 클러스터별로 겹치지 않게 배치한 뒤 `books.json`을 씁니다. 좌표 계산은 결정적(seed 고정)이라 같은 입력이면 같은 배치가 나옵니다.
+
+## 책별 쪽수 (pagecounts.json)
+
+`../pagecounts.json` 은 95권 각각의 쪽수(`page`)와 알라딘 매칭 정보(`matched_title`, `matched_author`), 사유·특이사항(`note`)을 담습니다. 표지와 같은 판본의 알라딘 상품 페이지에서 뽑았습니다(상품 페이지 `conts_info_list1` 의 `N쪽`, 전자책·오디오북 상품이면 `종이책 페이지수`).
+
+**쪽수와 표지는 '읽은 당시 판본' 기준입니다.** 읽은 시기보다 나중에 나온 개정판·신판으로 표지가 잡힌 책은 `build_pagecounts.py` 의 `EDITIONS` 에 읽은 시기 판본의 `itemId` 를 적어 두고, 그 판본의 쪽수를 `page` 로 쓰고 표지도 그 판본으로 내려받습니다. 현재 해당하는 책은 `아몬드`(2017-03, 236쪽) · `기분이 태도가 되지 않게`(2020-07, 204쪽) · `그래서 브랜딩이 필요합니다`(2021-10, 200쪽) · `여행의 이유`(2019-04, 216쪽) 4권이며, `newer_edition` 에 현행 판본 쪽수를 참고로 남깁니다. 표지를 바꿀 때는 `EDITIONS` 의 `itemId` 로 `cover500` 이미지를 받아 `covers/<id>.webp`(140px)·`covers/lg/<id>.webp`(300px) WebP로 다시 저장합니다.
+
+```bash
+cd books                          # work/domain_main/books
+python3 tools/fetch_pages.py <itemId> ...   # 상품 페이지 쪽수 수집 → tools/cache/pages.json (재실행 시 캐시 재사용)
+python3 tools/build_pagecounts.py           # → ../pagecounts.json
+python3 tools/pagecounts_summary.py         # → ../pagecounts_summary.json, ../pagecounts_report.md (연도별·월별 합계)
+```
+
+`build_pagecounts.py` 안의 `SETS`(세트 항목 권별 합계), `EDITIONS`(읽은 당시 판본으로 맞출 책), `HP`(영문판 실제 itemId)를 새 책에 맞춰 손보면 됩니다. 알라딘 itemId 는 `work/books_build/matched.json` 에 있습니다.
+
+`build_data.py` 는 이 `pagecounts.json` 을 읽어 `books.json` 의 각 책에 `page` 를 넣습니다(pagecounts.json 이 없으면 `null`). 실행 순서는 `build_pagecounts.py` → `pagecounts_summary.py` → `build_data.py` 이고, 새 책을 넣었을 때는 `matched.json` 에 그 책의 itemId 가 먼저 있어야 쪽수를 받아옵니다.
+
+페이지 상단에는 `books.json` 의 `page` 를 연도별로 더한 총 읽은 쪽수를 보여 주고(권당 평균·권수 같은 해석 수치는 넣지 않음), 목록과 상세 모달에는 책별 쪽수를 표시합니다.
 
 ## 표지 출처
 
