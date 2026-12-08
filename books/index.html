@@ -198,8 +198,9 @@
     }
     @media (prefers-color-scheme: light){ .book .bt{ text-shadow:none; } }
     .book .dot{
-      width:9px; height:9px; border-radius:50%; display:none; margin:4px auto;
-      box-shadow:0 0 0 3px color-mix(in srgb, var(--bg) 55%, transparent);
+      width:12px; height:12px; border-radius:50%; display:none; margin:6px auto;
+      opacity:.85;
+      box-shadow:0 0 0 4px color-mix(in srgb, var(--bg) 50%, transparent);
     }
     .book .ttl-only{ display:none; }
     /* overview: featured covers + dots */
@@ -595,6 +596,8 @@
     clusters.forEach(function(c){
       c._X = (c.cx - minX) + PAD;
       c._Y = (c.cy - minY) + PAD;
+      c._LX = (c.lx - minX) + PAD;
+      c._LY = (c.ly - minY) + PAD;
     });
 
     // blobs
@@ -659,8 +662,8 @@
     mapwrap.classList.toggle("zoomed", zoomed);
     clusters.forEach(function(c){
       if (!c._el) return;
-      var sx = c._X * tf.k + tf.x;
-      var sy = (c._Y - c.ry - 8) * tf.k + tf.y;
+      var sx = c._LX * tf.k + tf.x;
+      var sy = (c._LY - 14) * tf.k + tf.y;
       var half = c._el.offsetWidth / 2 + 6;
       sx = Math.max(half, Math.min(sx, mapwrap.clientWidth - half));
       sy = Math.max(18, Math.min(sy, mapwrap.clientHeight - 18));
