@@ -6,6 +6,15 @@
   <title>Jake's page</title>
   <meta name="description" content="A quiet place for projects and notes." />
 
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W0SB0LXMVP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-W0SB0LXMVP');
+  </script>
+
   <!-- (옵션) 폰트: 유아틱하지 않은 감성 계열. 원치 않으면 이 블록 삭제 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,7 +205,7 @@
 
             <div class="category-body">
               <div class="project">
-                <a href="https://app-infectionsy.jake82.com/" aria-label="세균전 게임 열기">
+                <a href="https://app-infectionsy.jake82.com/" aria-label="세균전 게임 열기" data-project="세균전" data-project-group="Kids Game">
                   <div>
                     <div class="p-title">세균전</div>
                     <div class="p-desc">
@@ -213,7 +222,7 @@
               </div>
 
               <div class="project">
-                <a href="https://world-marble-bope28s-projects.vercel.app/" aria-label="세계여행 부루마블 열기">
+                <a href="https://world-marble-bope28s-projects.vercel.app/" aria-label="세계여행 부루마블 열기" data-project="세계여행 부루마블" data-project-group="Kids Game">
                   <div>
                     <div class="p-title">세계여행 부루마블</div>
                     <div class="p-desc">
@@ -256,6 +265,20 @@
 
   <script>
     document.getElementById("y").textContent = new Date().getFullYear();
+
+    // 프로젝트 카드 클릭을 GA4 이벤트로 기록 (향상된 측정의 외부 링크 클릭과 별도)
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest && e.target.closest("a[data-project]");
+      if (!link) return;
+      var url = link.href;
+      var params = {
+        project_name: link.getAttribute("data-project"),
+        project_group: link.getAttribute("data-project-group") || "",
+        link_url: url,
+        link_domain: (function () { try { return new URL(url).hostname; } catch (err) { return ""; } })()
+      };
+      if (typeof gtag === "function") gtag("event", "project_click", params);
+    });
   </script>
 </body>
 </html>
