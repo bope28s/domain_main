@@ -463,6 +463,11 @@
       .sheet .close{ right:8px; top:8px; width:30px; height:30px; }
       .mapHint{ display:none; }
     }
+
+    /* 아주 좁은 화면에서는 연도별 권수·쪽수를 2×2로 고르게 */
+    @media (max-width:480px){
+      .pages .py{ display:grid; grid-template-columns:auto auto; justify-content:start; gap:3px 14px; }
+    }
   </style>
 </head>
 <body>
