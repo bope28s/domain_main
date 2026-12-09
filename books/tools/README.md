@@ -55,6 +55,18 @@ python3 build_data.py          # → ../books.json (요약·태그는 authored.p
 
 `authored.py`에 책마다 `핵심 요약 / 장르 / 태그`를 적어 두었습니다. 새 책은 여기에 한 줄 추가하면 됩니다(형식: `add("2026|제목", "fic", ["태그", ...], "요약")`).
 
+## 요약 점검 (책 소개 대조)
+
+`authored.py`의 핵심 요약이 실제 책 내용과 맞는지 확인할 때 쓰는 스크립트입니다.
+
+```bash
+cd books
+python3 tools/collect_isbn.py     # 알라딘 상품 페이지에서 ISBN을 모아 tools/cache/isbn.json
+python3 tools/fetch_kyobo.py      # ISBN으로 교보문고 상품 페이지의 한줄소개·책소개를 받아 tools/cache/kyobo/<id>.txt
+```
+
+교보문고는 CloudFront가 `requests`의 TLS 지문을 막아 0바이트를 주므로 `fetch_kyobo.py`는 `curl`로 받습니다. 교보문고에 없는 ISBN은 알라딘 상품 페이지·출판사 소개·서점 검색으로 대조합니다. `tools/cache/`의 수집물은 커밋하지 않습니다.
+
 ## 만족도 4단계 이름
 
 만족도 등급은 `추천 · 좋음 · 무난 · 애매`(높은 순) 4단계입니다. 2026-12-09 전에는 `적극추천 · 추천 · 보통 · 별로`였고, `tools/sat_scale.py`의 `SAT_MAP`이 옛 이름을 새 이름으로 바꿉니다.
