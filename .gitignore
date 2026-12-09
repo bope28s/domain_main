@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# 빌드 입력(엑셀 파싱·표지 매칭 결과)은 저장소에 두지 않는다
+books/tools/raw.json
+books/tools/matched.json
