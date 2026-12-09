@@ -581,8 +581,9 @@
       '<span class="statsum"><b>' + ko(books.length) + '</b>권 · <b>2023</b>–<b>2026</b> · 추천 <b>' + picks + '</b>권</span>';
 
     // 연간 총 읽은 쪽수 — 합계 숫자만 담백하게
-    var yp = {}, ym = {};
+    var yp = {}, ym = {}, yc = {};
     books.forEach(function(b){
+      yc[b.year] = (yc[b.year] || 0) + 1;
       if (!b.page) return;
       yp[b.year] = (yp[b.year] || 0) + b.page;
       var m = String(b.period || "").split(".")[1];
@@ -592,11 +593,12 @@
     var years = DATA.years.filter(function(y){ return yp[y]; });
     var lastYear = years[years.length - 1];
     var totPages = years.reduce(function(a, y){ return a + yp[y]; }, 0);
+    var totVols = years.reduce(function(a, y){ return a + yc[y]; }, 0);
     $("pages").innerHTML =
-      '<span class="ptot">총 <b>' + ko(totPages) + '</b>쪽</span>' +
+      '<span class="ptot">총 <b>' + ko(totVols) + '</b>권 · <b>' + ko(totPages) + '</b>쪽</span>' +
       '<span class="py">' + years.map(function(y){
         var partial = (y === lastYear && ym[y] && ym[y] < 12) ? '<span class="pm">(' + ym[y] + '월)</span>' : '';
-        return '<span>' + y + partial + ' <b>' + ko(yp[y]) + '</b>쪽</span>';
+        return '<span>' + y + partial + ' <b>' + ko(yc[y]) + '</b>권 · <b>' + ko(yp[y]) + '</b>쪽</span>';
       }).join("") + '</span>';
 
     buildFilters();
