@@ -154,14 +154,15 @@
     }
     .arrow{ color:var(--muted); font-size: 18px; margin-top: 2px; }
 
-    /* Kids Game 카드 오른쪽의 작은 링크 복사 버튼 (카드 클릭과 분리) */
-    .project.has-copy{ display:flex; align-items:flex-start; gap:10px; }
-    .project.has-copy > a{ flex:1 1 auto; min-width:0; }
+    /* Kids Game 카드 오른쪽 상단의 작은 링크 복사 버튼 (카드 클릭과 분리) */
+    .project.has-copy{ position:relative; }
+    .project.has-copy > a{ display:block; }
+    .project.has-copy .p-title{ padding-right: 124px; }
+    .project.has-copy .arrow{ position:absolute; top: 14px; right: 110px; margin-top: 0; }
     .copy-btn{
-      flex:none;
+      position:absolute; top: 13px; right: 14px;
       display:inline-flex; align-items:center; justify-content:center; gap:5px;
       min-width: 86px;
-      margin-top: 2px;
       padding: 5px 9px;
       font: inherit; font-size: 12px; color: var(--muted);
       border:1px solid var(--line); border-radius: 999px;
