@@ -103,6 +103,19 @@ python3 tools/pagecounts_summary.py         # → ../pagecounts_summary.json, ..
 
 페이지 상단에는 `books.json` 의 `page` 를 연도별로 더한 총 읽은 쪽수를 보여 주고(권당 평균·권수 같은 해석 수치는 넣지 않음), 목록과 상세 모달에는 책별 쪽수를 표시합니다.
 
+## 검색엔진용 정적 HTML
+
+페이지의 표지 지도·목록은 브라우저에서 `books.json` 을 불러 그리기 때문에, 크롤러가 처음 받는 HTML 에는 책 정보가 없습니다. 그래서 `index.html` 의 `<!-- static-list:start -->` … `<!-- static-list:end -->` 사이에 화면에 보이지 않는(`.sr-only`) 시맨틱 목록을 넣어 두었습니다. 레이아웃·스크롤·지도·팝업에는 영향이 없고, 화면은 그대로 `books.json` 을 씁니다.
+
+`books.json` 을 새로 만들었거나 책을 고쳤을 때는 이 목록도 다시 만들어 커밋합니다.
+
+```bash
+cd books                          # work/domain_main/books
+python3 tools/build_static_list.py   # index.html 의 static-list 구간만 다시 씀
+```
+
+`sitemap.xml`(사이트 루트)의 `lastmod` 도 함께 고쳐 주면 검색엔진이 갱신 시점을 빨리 알아챕니다.
+
 ## 표지 출처
 
 알라딘 상품 표지(cover200/cover500)와, 해리 포터 영문판처럼 알라딘에 표지가 없던 책은 OpenLibrary 표지를 썼습니다. 표지는 사이트에서 직접 서빙하도록 로컬에 저장했습니다(핫링크 없음).
