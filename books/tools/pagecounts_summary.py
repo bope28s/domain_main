@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from collections import defaultdict
 B='work/domain_main/books/books.json'; P='work/domain_main/books/pagecounts.json'
 S='work/domain_main/books/pagecounts_summary.json'
@@ -14,7 +15,7 @@ for b in bs:
     mm=int(b['period'].split('.')[1]); mt[(b['year'],mm)][0]+=p; mt[(b['year'],mm)][1]+=1
 tot=sum(v[0] for v in yt.values()); cnt=sum(v[1] for v in yt.values())
 summ={
- "generated":"2026-12-09",
+ "generated":date.today().isoformat(),
  "source":"알라딘 상품 페이지 쪽수 — 읽은 당시 판본 기준(개정·신판은 읽은 시기 판본의 쪽수와 표지로 맞춤)",
  "total_books":cnt,
  "total_pages":tot,
@@ -31,7 +32,7 @@ print(tot,cnt,summ['avg_page'],summ['max_page'],summ['min_page'])
 
 # markdown table
 lines=["# 읽은 책 쪽수 집계 (2023~2026)","",
-f"- 총 {cnt}권 / {tot:,}쪽 (2026년은 12-09 기준 11월까지 기록)","",
+f"- 총 {cnt}권 / {tot:,}쪽 (2026년은 {date.today().isoformat()} 기준 11월까지 기록)","",
 "## 연도별","","| 연도 | 권수 | 쪽수 | 권당 평균 |","| --- | ---: | ---: | ---: |"]
 for y in sorted(yt):
     lines.append(f"| {y} | {yt[y][1]} | {yt[y][0]:,} | {yt[y][0]/yt[y][1]:.0f} |")

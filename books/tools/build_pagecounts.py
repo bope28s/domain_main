@@ -29,6 +29,12 @@ EDITIONS = {
 }
 # 영문판은 알라딘 itemId 가 ISBN 으로 저장돼 있어 실제 상품 ID 로 조회함
 HP = {'2025-068': '339870', '2025-069': '339874', '2025-070': '2706936'}
+# 판본 선택 사유를 남길 책 (자동 계산 note 를 덮어쓴다)
+NOTES = {
+ '2026-095': "알에이치코리아 2015년 1월 판본(396쪽, 표지 동일 판본) 기준. 2026-10에 읽은 책이라 현재 판매 중인 "
+             "2025-06 리커버 특별판(400쪽)도 후보였으나, 교보문고 주간베스트에 오른 대표 판본이자 알라딘 기본 상품인 "
+             "2015년 판본으로 맞췄다(초판본 양장 2020-06도 396쪽).",
+}
 
 
 def norm(s):
@@ -79,6 +85,8 @@ for i, b in enumerate(books):
     ratio = difflib.SequenceMatcher(None, norm(b['title']), norm(og.split('|')[0] if og else '')).ratio()
     if og and norm(b['title']) not in norm(og) and ratio < 0.6:
         report.append(('CHECK', bid, b['title'], og, page))
+    if bid in NOTES:
+        note = NOTES[bid]
     out[bid] = {'page': page, 'matched_title': mt, 'matched_author': ma, 'note': note}
 
 json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=1)
