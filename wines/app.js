@@ -303,7 +303,7 @@
     const isGrape = state.tab === 'grape';
     const fontPx = compact ? 10 : 10.5;
     const labelH = compact ? 12.5 : 14;
-    const font = `500 ${fontPx}px SUIT, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif`;
+    const font = `500 ${fontPx}px "SUIT Variable", SUIT, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif`;
 
     const m = compact ? { l: 36, r: 8, t: 24, b: 42 } : { l: 64, r: 20, t: 26, b: 52 };
     const plot = { x0: m.l, y0: m.t, x1: W - m.r, y1: H - m.b };
@@ -355,8 +355,8 @@
 
         const nameText = c.name;
         const subText = compact ? `${c.n}종` : `${c.n}종 · ${c.sub}`;
-        const nw = measure(nameText, `700 ${compact ? 11 : 12.5}px SUIT, system-ui, sans-serif`);
-        const sw2 = measure(subText, `400 ${compact ? 9.5 : 10.5}px SUIT, system-ui, sans-serif`);
+        const nw = measure(nameText, `700 ${compact ? 11 : 12.5}px "SUIT Variable", SUIT, system-ui, sans-serif`);
+        const sw2 = measure(subText, `400 ${compact ? 9.5 : 10.5}px "SUIT Variable", SUIT, system-ui, sans-serif`);
         const bw = Math.max(nw, sw2) + 4;
         let lx = bcx - brx * 0.95;
         if (lx + bw > plot.x1 - 2) lx = plot.x1 - bw - 2;
