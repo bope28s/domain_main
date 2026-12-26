@@ -7,13 +7,26 @@
   'use strict';
 
   const DATA = window.WINE_DATA;
+  if (!DATA || !Array.isArray(DATA.wines) || !DATA.meta) {
+    // data.js 가 오래됐거나 일부만 받아진 경우 — 통째로 죽지 않고 안내만 남긴다
+    const st = document.getElementById('stats');
+    if (st) st.textContent = '와인 데이터를 불러오지 못했습니다. 새로고침해 주세요.';
+    return;
+  }
   const WINES = DATA.wines;
   const META = DATA.meta;
-  const CLUSTERS = DATA.clusters;
+  const CLUSTERS = DATA.clusters || [];
   const byNo = new Map(WINES.map(w => [w.no, w]));
   const SVGNS = 'http://www.w3.org/2000/svg';
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  // 캐시된 옛 HTML 과 새 스크립트가 섞여 들어와도 통째로 멈추지 않게 — 없는 요소는 null 로 두고 건너뛴다
+  // (2026-12-27: HTML 은 재검증되지만 assets 에 ?v= 가 없어 버전이 섞이던 문제의 방어)
+  const on = (target, type, fn, opt) => { if (target && target.addEventListener) target.addEventListener(type, fn, opt); };
+  const setHTML = (target, html) => { if (target) target.innerHTML = html; };
+  const setText = (target, text) => { if (target) target.textContent = text; };
+  const setAttr = (target, k, v) => { if (target) target.setAttribute(k, v); };
+  const toggleCls = (target, cls, force) => { if (target) target.classList.toggle(cls, force); };
 
   const STYLE_CLASS = { '레드': 'st-red', '화이트': 'st-white', '스파클링': 'st-spark', '로제': 'st-rose' };
   const STYLE_COLOR = { '레드': 'var(--c-red)', '화이트': 'var(--c-white)', '스파클링': 'var(--c-spark)', '로제': 'var(--c-rose)' };
@@ -127,41 +140,44 @@
 
   /* ---------------- 헤더·툴바 ---------------- */
   function renderHeader() {
-    const st = META.styles;
+    const st = META.styles || {};
     const yr = `${META.year_first}–${META.year_last}`;
-    $('#stats').innerHTML =
+    const myAvg = META.my_avg != null ? META.my_avg.toFixed(2) : '—';
+    const vivAvg = META.viv_avg != null ? META.viv_avg.toFixed(2) : '—';
+    setHTML($('#stats'),
       `<span class="stat"><b>${META.n}</b>종</span>` +
       `<span class="stat"><b>${META.bottles}</b>병 · ${yr}</span>` +
       `<span class="stat">레드 <b>${st['레드'] || 0}</b> · 화이트 <b>${st['화이트'] || 0}</b> · 스파클링 <b>${st['스파클링'] || 0}</b> · 로제 <b>${st['로제'] || 0}</b></span>` +
-      `<span class="stat">내 평점 평균 <b>${META.my_avg.toFixed(2)}</b></span>` +
-      `<span class="stat">비비노 평균 <b>${META.viv_avg.toFixed(2)}</b></span>` +
-      `<span class="statsum"><b>${META.n}종</b> · ${META.bottles}병 · 내 평점 <b>${META.my_avg.toFixed(2)}</b></span>`;
-    $('#quickN').textContent = META.enough.length;
-    $('#gemN').textContent = META.gems.length;
+      `<span class="stat">내 평점 평균 <b>${myAvg}</b></span>` +
+      `<span class="stat">비비노 평균 <b>${vivAvg}</b></span>` +
+      `<span class="statsum"><b>${META.n}종</b> · ${META.bottles}병 · 내 평점 <b>${myAvg}</b></span>`);
+    setText($('#quickN'), (META.enough || []).length);
+    setText($('#gemN'), (META.gems || []).length);
     const H = META.highlights;
-    if (H) {
-      $('#highlights').innerHTML =
+    if (H && H.most && H.best && H.grape) {
+      setHTML($('#highlights'),
         `<span class="hl"><span class="hk">최다 시음:</span><b>${esc(H.most.name)}</b><span class="hv">(${H.most.times}회)</span></span>` +
         `<span class="hl"><span class="hk">최고 점수:</span><b>${esc(H.best.name)}</b><span class="hv">(${fmt(H.best.score)})</span></span>` +
-        `<span class="hl"><span class="hk">최애 품종:</span><b>${esc(H.grape.name)}</b></span>`;
+        `<span class="hl"><span class="hk">최애 품종:</span><b>${esc(H.grape.name)}</b></span>`);
     }
   }
 
   function renderPills() {
     const styleOrder = ['전체', '레드', '화이트', '스파클링', '로제'];
     const styleCls = { '레드': 'c-red', '화이트': 'c-white', '스파클링': 'c-spark', '로제': 'c-rose' };
-    $('#stylePills').innerHTML = styleOrder.map(s => {
-      const n = s === '전체' ? META.n : (META.styles[s] || 0);
+    setHTML($('#stylePills'), styleOrder.map(s => {
+      const n = s === '전체' ? META.n : ((META.styles || {})[s] || 0);
       const sw = s === '전체' ? '' : `<span class="sw"></span>`;
       return `<button class="pill ${styleCls[s] || ''}${state.style === s ? ' on' : ''}" data-style="${s}">${sw}${s} <span class="n">${n}</span></button>`;
-    }).join('') + '<span class="gap"></span>';
+    }).join('') + '<span class="gap"></span>');
 
-    const countries = ['전체'].concat(Object.keys(META.countries));
-    $('#countryPills').innerHTML = countries.map(c => {
-      const n = c === '전체' ? META.n : META.countries[c];
+    const countriesMap = META.countries || {};
+    const countries = ['전체'].concat(Object.keys(countriesMap));
+    setHTML($('#countryPills'), countries.map(c => {
+      const n = c === '전체' ? META.n : countriesMap[c];
       const label = c === '전체' ? '국가 전체' : c;
       return `<button class="pill${state.country === c ? ' on' : ''}" data-country="${c}">${label} <span class="n">${n}</span></button>`;
-    }).join('');
+    }).join(''));
 
     const yp = $('#yearPills');
     if (yp) {
@@ -179,14 +195,14 @@
     if (state.quick) n++;
     if (state.gem) n++;
     const b = $('#fcount');
-    b.textContent = n;
-    b.hidden = n === 0;
-    $('#filterToggle').classList.toggle('has', n > 0);
+    if (b) { b.textContent = n; b.hidden = n === 0; }
+    toggleCls($('#filterToggle'), 'has', n > 0);
   }
 
   /* ---------------- 클러스터 바 ---------------- */
   function renderClusterBar() {
     const bar = $('#clusterBar');
+    if (!bar) return;
     const hint = state.tab === 'grape'
       ? '점을 눌러 상세 보기 · 휠·핀치로 확대 · 칩으로 클러스터 확대'
       : '점을 눌러 상세 보기 · 휠·핀치로 확대 · 칩으로 구역 확대';
@@ -528,11 +544,11 @@
 
   function renderMap() {
     fitMapHeight();
-    const wrap = $('#mapwrap');
+    const wrap = $('#mapwrap'), svg = $('#svg');
+    if (!wrap || !svg) return;          // 캐시된 옛 HTML 에 지도 컨테이너가 없으면 건너뛴다
     const W = Math.max(280, Math.round(wrap.clientWidth));
     const H = Math.max(280, Math.round(wrap.clientHeight));
     const compact = W < 640;
-    const svg = $('#svg');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = '';
     const isGrape = state.tab === 'grape';
@@ -883,7 +899,7 @@
       `<span class="lg"><i class="dot rose"></i>로제</span>`,
     ];
     if (!isGrape) legendItems.push(`<span class="lg"><i class="dot ref"></i>참고가 기준</span>`);
-    lgEl.innerHTML = legendItems.join('');
+    setHTML(lgEl, legendItems.join(''));
 
     lastFrame = { W, H, compact, tab: state.tab, plot: { ...plot } };
     applyView();
@@ -963,8 +979,7 @@
 
   function renderList() {
     const list = WINES.filter(w => matches(w, false));
-    const count = $('#listCount');
-    count.innerHTML = `<b>${list.length}</b> / ${META.n}종 · 시음 연도별 묶음`;
+    setHTML($('#listCount'), `<b>${list.length}</b> / ${META.n}종 · 시음 연도별 묶음`);
     // 시음 연도별 묶음(최신 연도부터). 여러 해에 마신 와인은 그 모든 해의 블록에 들어간다.
     // 연도 필터가 켜졌을 때는 선택된 연도의 블록 하나만 보인다. 연도가 없는 행은 맨 아래 '연도 미상' 묶음으로.
     const groups = new Map();   // year -> [{ w, yb }]  (yb = 그 해에 마신 병수)
@@ -983,18 +998,19 @@
       const label = `${y || '연도 미상'} · ${items.length}종` + (bottles == null ? '' : ` · ${bottles}병`);
       return `<div class="yearblock" data-year="${esc(y)}" aria-label="${esc(label)}">` + yearHeadHTML(y, items.length, bottles) + inner + `</div>`;
     };
+    const tblwrap = $('#tblwrap'), cardsEl = $('#cards');
     if (state.listMode === 'table') {
-      $('#tblwrap').hidden = false;
-      $('#cards').hidden = true;
-      $('#tblwrap').innerHTML = years.map(y =>
+      if (tblwrap) tblwrap.hidden = false;
+      if (cardsEl) cardsEl.hidden = true;
+      setHTML(tblwrap, years.map(y =>
         blockHTML(y, `<div class="tblwrap"><table class="wtable">${LIST_HEAD}<tbody>${groups.get(y).map(it => listRowHTML(it.w, it.yb)).join('')}</tbody></table></div>`)
-      ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`;
+      ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`);
     } else {
-      $('#tblwrap').hidden = true;
-      $('#cards').hidden = false;
-      $('#cards').innerHTML = years.map(y =>
+      if (tblwrap) tblwrap.hidden = true;
+      if (cardsEl) cardsEl.hidden = false;
+      setHTML(cardsEl, years.map(y =>
         blockHTML(y, `<div class="cards">${groups.get(y).map(it => listCardHTML(it.w, it.yb)).join('')}</div>`)
-      ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`;
+      ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`);
     }
   }
 
@@ -1049,7 +1065,7 @@
     const monthList = (w.dates_list && w.dates_list.length) ? w.dates_list : Object.keys(monthCount).sort();
     const dates = monthList.map((m, i) => `<span class="dchip${i === monthList.length - 1 ? ' first' : ''}">${esc(m)}${monthCount[m] > 1 ? `<em>×${monthCount[m]}</em>` : ''}</span>`).join('');
 
-    const sims = w.similar.map(no => {
+    const sims = (w.similar || []).map(no => {
       const s = byNo.get(no);
       if (!s) return '';
       const thumb = s.bottle_file ? `<img src="${s.bottle_file}" alt="" loading="lazy">` : miniPlaceholder(s);
@@ -1120,10 +1136,10 @@
      - X·배경 클릭·Esc 로 닫을 때도 history.back() 으로 항목을 정리해 중복 히스토리를 남기지 않는다. */
   function showModalUI(no) {
     const w = byNo.get(no);
-    if (!w) return false;
+    const modal = $('#modal'), body = $('#modalBody');
+    if (!w || !modal || !body) return false;
     state.modalNo = no;
-    $('#modalBody').innerHTML = modalHTML(w);
-    const modal = $('#modal');
+    body.innerHTML = modalHTML(w);
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     const sheet = $('.sheet', modal);
@@ -1133,9 +1149,11 @@
   }
 
   function hideModalUI() {
-    if (state.modalNo == null && $('#modal').hidden) return;
+    const modal = $('#modal');
+    if (!modal) { state.modalNo = null; return; }
+    if (state.modalNo == null && modal.hidden) return;
     state.modalNo = null;
-    $('#modal').hidden = true;
+    modal.hidden = true;
     document.body.style.overflow = '';
   }
 
@@ -1165,14 +1183,16 @@
   /* ---------------- 상태 전환 ---------------- */
   function syncView() {
     const isMap = state.view === 'map';
-    $('#mapView').hidden = !isMap;
-    $('#listView').hidden = isMap;
-    $('#tabGrape').classList.toggle('on', isMap && state.tab === 'grape');
-    $('#tabPrice').classList.toggle('on', isMap && state.tab === 'price');
-    $('#tabList').classList.toggle('on', !isMap);
-    $('#tabGrape').setAttribute('aria-selected', String(isMap && state.tab === 'grape'));
-    $('#tabPrice').setAttribute('aria-selected', String(isMap && state.tab === 'price'));
-    $('#tabList').setAttribute('aria-selected', String(!isMap));
+    const mapView = $('#mapView'), listView = $('#listView');
+    if (mapView) mapView.hidden = !isMap;
+    if (listView) listView.hidden = isMap;
+    const tabGrape = $('#tabGrape'), tabPrice = $('#tabPrice'), tabList = $('#tabList');
+    toggleCls(tabGrape, 'on', isMap && state.tab === 'grape');
+    toggleCls(tabPrice, 'on', isMap && state.tab === 'price');
+    toggleCls(tabList, 'on', !isMap);
+    setAttr(tabGrape, 'aria-selected', String(isMap && state.tab === 'grape'));
+    setAttr(tabPrice, 'aria-selected', String(isMap && state.tab === 'price'));
+    setAttr(tabList, 'aria-selected', String(!isMap));
     if (isMap) {
       renderClusterBar();
       renderMap();
@@ -1190,75 +1210,81 @@
   /* ---------------- 이벤트 ---------------- */
   function bind() {
     // 탭
-    $('#tabGrape').addEventListener('click', () => {
+    on($('#tabGrape'), 'click', () => {
       if (state.view === 'map' && state.tab === 'grape') return;
       cancelAnim(); clearResolve(); view.k = 1;
       state.view = 'map'; state.tab = 'grape'; state.chip = null; syncView();
     });
-    $('#tabPrice').addEventListener('click', () => {
+    on($('#tabPrice'), 'click', () => {
       if (state.view === 'map' && state.tab === 'price') return;
       cancelAnim(); clearResolve(); view.k = 1;
       state.view = 'map'; state.tab = 'price'; state.chip = null; syncView();
     });
-    $('#tabList').addEventListener('click', () => {
+    on($('#tabList'), 'click', () => {
       cancelAnim(); clearResolve();
       state.view = 'list'; state.chip = null; syncView();
     });
     // 목록 테이블/카드
-    $('#viewTable').addEventListener('click', () => {
+    const viewTable = $('#viewTable'), viewCards = $('#viewCards');
+    on(viewTable, 'click', () => {
       state.listMode = 'table';
-      $('#viewTable').classList.add('on'); $('#viewCards').classList.remove('on');
-      $('#viewTable').setAttribute('aria-selected', 'true'); $('#viewCards').setAttribute('aria-selected', 'false');
+      toggleCls(viewTable, 'on', true); toggleCls(viewCards, 'on', false);
+      setAttr(viewTable, 'aria-selected', 'true'); setAttr(viewCards, 'aria-selected', 'false');
       renderList();
     });
-    $('#viewCards').addEventListener('click', () => {
+    on(viewCards, 'click', () => {
       state.listMode = 'cards';
-      $('#viewCards').classList.add('on'); $('#viewTable').classList.remove('on');
-      $('#viewCards').setAttribute('aria-selected', 'true'); $('#viewTable').setAttribute('aria-selected', 'false');
+      toggleCls(viewCards, 'on', true); toggleCls(viewTable, 'on', false);
+      setAttr(viewCards, 'aria-selected', 'true'); setAttr(viewTable, 'aria-selected', 'false');
       renderList();
     });
     // 4.0 이상
-    $('#quickPick').addEventListener('click', () => {
+    const quickPick = $('#quickPick');
+    on(quickPick, 'click', () => {
       state.quick = !state.quick;
-      $('#quickPick').classList.toggle('on', state.quick);
-      $('#quickPick').setAttribute('aria-pressed', String(state.quick));
+      toggleCls(quickPick, 'on', state.quick);
+      setAttr(quickPick, 'aria-pressed', String(state.quick));
       rerenderVisible();
       autoFocusForFilters();
     });
     // 숨은 보석 (내 점수 > 비비노)
-    $('#quickGem').addEventListener('click', () => {
+    const quickGem = $('#quickGem');
+    on(quickGem, 'click', () => {
       state.gem = !state.gem;
-      $('#quickGem').classList.toggle('on', state.gem);
-      $('#quickGem').setAttribute('aria-pressed', String(state.gem));
+      toggleCls(quickGem, 'on', state.gem);
+      setAttr(quickGem, 'aria-pressed', String(state.gem));
       rerenderVisible();
       autoFocusForFilters();
     });
     // 검색
-    const q = $('#q');
-    q.addEventListener('input', () => {
+    const q = $('#q'), clr = $('#clr');
+    on(q, 'input', () => {
       state.q = q.value;
-      $('#clr').style.display = q.value ? 'block' : 'none';
+      if (clr) clr.style.display = q.value ? 'block' : 'none';
       rerenderVisible();
     });
-    $('#clr').addEventListener('click', () => {
-      q.value = ''; state.q = ''; $('#clr').style.display = 'none'; rerenderVisible(); q.focus();
+    on(clr, 'click', () => {
+      if (q) { q.value = ''; q.focus(); }
+      state.q = ''; if (clr) clr.style.display = 'none'; rerenderVisible();
     });
     // 필터 토글 (모바일) — 연도 칩까지 펼쳐지면 지도 높이를 다시 맞춘다
-    $('#filterToggle').addEventListener('click', () => {
-      const open = $('#filterPanel').classList.toggle('open');
-      $('#filterToggle').classList.toggle('open', open);
-      $('#filterToggle').setAttribute('aria-expanded', String(open));
+    const filterToggle = $('#filterToggle'), filterPanel = $('#filterPanel');
+    on(filterToggle, 'click', () => {
+      if (!filterPanel) return;
+      const open = filterPanel.classList.toggle('open');
+      toggleCls(filterToggle, 'open', open);
+      setAttr(filterToggle, 'aria-expanded', String(open));
       if (state.view === 'map') renderMap();
     });
     // 스타일·국가 pill (동적)
-    $('#stylePills').addEventListener('click', e => {
+    on($('#stylePills'), 'click', e => {
       const b = e.target.closest('button[data-style]');
       if (!b) return;
       state.style = b.dataset.style;
       renderPills();
       rerenderVisible();
     });
-    $('#countryPills').addEventListener('click', e => {
+    on($('#countryPills'), 'click', e => {
       const b = e.target.closest('button[data-country]');
       if (!b) return;
       state.country = b.dataset.country;
@@ -1266,7 +1292,8 @@
       rerenderVisible();
     });
     // 시음 연도 칩 (누르면 그 연도만, 다시 누르면 해제 — books 연도 필터와 같은 토글)
-    $('#yearPills').addEventListener('click', e => {
+    // 옛 HTML 에는 이 요소가 없을 수 있다 — on() 이 빠진 요소를 건너뛴다
+    on($('#yearPills'), 'click', e => {
       const b = e.target.closest('button[data-year]');
       if (!b) return;
       state.year = (state.year === b.dataset.year) ? null : b.dataset.year;
@@ -1274,7 +1301,7 @@
       rerenderVisible();
     });
     // 클러스터 바: 칩을 누르면 그 클러스터·구역이 화면에 잘 들어오게 부드럽게 확대·포커스, 전체 칩은 1× 전체 보기
-    $('#clusterBar').addEventListener('click', e => {
+    on($('#clusterBar'), 'click', e => {
       const b = e.target.closest('button[data-chip]');
       if (!b) return;
       const id = b.dataset.chip || null;
@@ -1286,27 +1313,28 @@
       else animateView(fitTarget(), 380);
     });
     // 지도 클릭(와인) — 드래그·핀치 뒤에 따라오는 클릭은 무시해서 상세 모달과 충돌하지 않게
-    $('#svg').addEventListener('click', e => {
+    on($('#svg'), 'click', e => {
       if (suppressClick) { suppressClick = false; return; }
       const g = e.target.closest('.wine');
       if (!g || g.classList.contains('dim')) return;
       openModal(Number(g.dataset.no));
     });
     // 목록 클릭(연도별 섹션 안의 테이블·카드 모두 — 위임이라 블록이 다시 그려져도 유지)
-    $('#tblwrap').addEventListener('click', e => {
+    on($('#tblwrap'), 'click', e => {
       const tr = e.target.closest('tr[data-no]');
       if (tr) openModal(Number(tr.dataset.no));
     });
-    $('#cards').addEventListener('click', e => {
+    on($('#cards'), 'click', e => {
       const c = e.target.closest('.wcard[data-no]');
       if (c) openModal(Number(c.dataset.no));
     });
     // 모달 닫기
-    $('#modal').addEventListener('click', e => {
+    on($('#modal'), 'click', e => {
       if (e.target.closest('[data-close]')) closeModal();
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
+      const modal = $('#modal');
+      if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
     });
     // 리사이즈
     let rt = null;
@@ -1317,14 +1345,18 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => { if (state.view === 'map') renderMap(); });
     }
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (state.view === 'map') renderMap();
-    });
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq && mq.addEventListener) mq.addEventListener('change', () => {
+        if (state.view === 'map') renderMap();
+      });
+    }
   }
 
   /* ---------------- 확대·이동 조작(휠·핀치·드래그·버튼) ---------------- */
   function bindPanZoom() {
     const wrap = $('#mapwrap');
+    if (!wrap) return;
     const pointers = new Map();
     let dragging = false, lastPt = null, pinch = null, moved = false, downPt = null;
 
@@ -1419,28 +1451,34 @@
       zoomAtScreen(e.clientX - rect.left, e.clientY - rect.top, 1.6, true);
     });
 
-    $('#zin').addEventListener('click', () => {
+    on($('#zin'), 'click', () => {
       if (!viewPlot) return;
       zoomAtScreen((viewPlot.x0 + viewPlot.x1) / 2, (viewPlot.y0 + viewPlot.y1) / 2, 1.4, true);
     });
-    $('#zout').addEventListener('click', () => {
+    on($('#zout'), 'click', () => {
       if (!viewPlot) return;
       zoomAtScreen((viewPlot.x0 + viewPlot.x1) / 2, (viewPlot.y0 + viewPlot.y1) / 2, 1 / 1.4, true);
     });
-    $('#zfit').addEventListener('click', () => {
+    on($('#zfit'), 'click', () => {
       if (!viewPlot) return;
       animateView(fitTarget(), 380);
     });
   }
 
   /* ---------------- 시작 ---------------- */
-  renderHeader();
-  renderPills();
-  renderClusterBar();
-  updateFilterBadge();
-  bind();
-  bindPanZoom();
-  syncView();
+  // 한 단계가 실패(예: 캐시된 옛 HTML 에 요소가 없음)해도 나머지 단계는 계속 진행한다
+  function safe(fn, name) {
+    try { fn(); } catch (err) {
+      if (window.console && console.warn) console.warn('[wines] ' + name + ' 건너뜀:', err && err.message ? err.message : err);
+    }
+  }
+  safe(renderHeader, 'renderHeader');
+  safe(renderPills, 'renderPills');
+  safe(renderClusterBar, 'renderClusterBar');
+  safe(updateFilterBadge, 'updateFilterBadge');
+  safe(bind, 'bind');
+  safe(bindPanZoom, 'bindPanZoom');
+  safe(syncView, 'syncView');
 
   // 시안 검수용: 콘솔에서 상태 조작 가능
   window.__winePreview = {
@@ -1465,18 +1503,18 @@
       if (opts.year !== undefined) state.year = opts.year || null;
       if (opts.quick !== undefined) {
         state.quick = !!opts.quick;
-        $('#quickPick').classList.toggle('on', state.quick);
-        $('#quickPick').setAttribute('aria-pressed', String(state.quick));
+        toggleCls($('#quickPick'), 'on', state.quick);
+        setAttr($('#quickPick'), 'aria-pressed', String(state.quick));
       }
       if (opts.gem !== undefined) {
         state.gem = !!opts.gem;
-        $('#quickGem').classList.toggle('on', state.gem);
-        $('#quickGem').setAttribute('aria-pressed', String(state.gem));
+        toggleCls($('#quickGem'), 'on', state.gem);
+        setAttr($('#quickGem'), 'aria-pressed', String(state.gem));
       }
       if (opts.listMode) {
         state.listMode = opts.listMode;
-        $('#viewTable').classList.toggle('on', state.listMode === 'table');
-        $('#viewCards').classList.toggle('on', state.listMode === 'cards');
+        toggleCls($('#viewTable'), 'on', state.listMode === 'table');
+        toggleCls($('#viewCards'), 'on', state.listMode === 'cards');
       }
       renderPills();
       updateFilterBadge();
