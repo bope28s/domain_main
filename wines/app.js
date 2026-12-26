@@ -29,6 +29,17 @@
     listMode: 'table', modalNo: null,
   };
 
+  /* ---------------- 확대·이동 (view) ----------------
+     화면 좌표 = plot.x0 + (월드X - vx) * k.  k=1 · vx=plot.x0 · vy=plot.y0 이 전체 보기(1×).
+     월드 좌표는 컨테이너 크기(W×H) 기준 1× 레이아웃이고, 확대해도 점 위치는 그대로다.
+     화면에 그려지는 글씨·점 크기는 월드 단위 u(= zoomScale(k)/k)로 보정해 확대해도 읽기 좋은 크기를 유지한다. */
+  const KMAX = 4;
+  const ZOOM_LABELS_MIN_K = 1.7;   // 모바일: 이 배율 이상 확대하면 보이는 와인 이름을 모두 표시(1× 에서는 대표 12개만)
+  const view = { k: 1, vx: 0, vy: 0 };
+  let viewPlot = null, lastFrame = null, lastDots = null;
+  let anim = null, resolveTimer = null, suppressClick = false;
+  let tickXEls = [], tickYEls = [];
+
   // 숨은 보석: 내 점수 > 비비노 평점 (2026-12-26 확정 필터)
   const isGem = w => w.vivino != null && w.myscore != null && w.myscore > w.vivino;
 
@@ -121,8 +132,8 @@
   function renderClusterBar() {
     const bar = $('#clusterBar');
     const hint = state.tab === 'grape'
-      ? '점을 눌러 상세 보기 · 칩으로 클러스터만 보기'
-      : '점을 눌러 상세 보기 · 왼쪽 위 = 가성비 추천 구역';
+      ? '점을 눌러 상세 보기 · 휠·핀치로 확대 · 칩으로 클러스터 확대'
+      : '점을 눌러 상세 보기 · 휠·핀치로 확대 · 칩으로 구역 확대';
     if (state.tab === 'grape') {
       const items = [`<button class="pill${state.chip == null ? ' on' : ''}" data-chip=""><span class="sw" style="background:var(--faint)"></span>전체 <span class="n">${META.n}</span></button>`];
       CLUSTERS.forEach(c => {
@@ -153,11 +164,12 @@
   }
 
   /* ---------------- 라벨 배치: 밀집한 점부터 후보 위치를 탐색하는 그리디 ---------------- */
-  function solveLabels(items, dotPts, obstacles, plot, compact) {
+  function solveLabels(items, dotPts, obstacles, plot, compact, S) {
     const n = items.length;
     if (!n) return;
-    const gap = 3;
-    const dotR = compact ? 5.0 : 6.0;
+    S = S || 1;                       // 화면 1px 에 해당하는 월드 단위(확대 배율 보정)
+    const gap = 3 * S;
+    const dotR = (compact ? 5.0 : 6.0) * S;
     // 방향: 좌우(0) · 완만한 대각(4) · 가파른 대각(6) · 위아래(9) — 12방향
     const dirs = [
       { deg: 0, pen: 0 }, { deg: 180, pen: 0 },
@@ -168,31 +180,31 @@
       const a = d.deg * Math.PI / 180;
       return { k: 'a' + d.deg, ux: Math.cos(a), uy: Math.sin(a), pen: d.pen };
     });
-    const steps = compact ? [0, 9, 19, 30, 42, 56, 70] : [0, 9, 19, 30, 42, 56, 72, 90];
+    const steps = (compact ? [0, 9, 19, 30, 42, 56, 70] : [0, 9, 19, 30, 42, 56, 72, 90]).map(s => s * S);
 
     const candRect = (it, d, st) => {
       // 점 중심에서 방향 d 로 (7+st)만큼 떨어진 자리에 라벨 사각형의 가장자리를 붙인다
-      const R = 7 + st;
+      const R = 7 * S + st;
       const support = Math.abs(d.ux) * it.w / 2 + Math.abs(d.uy) * it.h / 2;
       let cx = it.x + d.ux * (R + support) - it.w / 2;
       let cy = it.y + d.uy * (R + support) - it.h / 2;
-      if (cx < plot.x0 + 2) cx = plot.x0 + 2;
-      if (cx + it.w > plot.x1 - 2) cx = plot.x1 - 2 - it.w;
-      if (cy < plot.y0 + 2) cy = plot.y0 + 2;
-      if (cy + it.h > plot.y1 - 2) cy = plot.y1 - 2 - it.h;
+      if (cx < plot.x0 + 2 * S) cx = plot.x0 + 2 * S;
+      if (cx + it.w > plot.x1 - 2 * S) cx = plot.x1 - 2 * S - it.w;
+      if (cy < plot.y0 + 2 * S) cy = plot.y0 + 2 * S;
+      if (cy + it.h > plot.y1 - 2 * S) cy = plot.y1 - 2 * S - it.h;
       return { x: cx, y: cy, w: it.w, h: it.h };
     };
 
     const costOf = (it, c, placed) => {
       let cost = 0;
-      // 라벨·장애물 겹침(간격 gap 포함)
+      // 라벨·장애물 겹침(간격 gap 포함) — 비용은 화면 px 기준으로 정규화
       for (let p = 0; p < placed.length; p++) {
         const o = placed[p];
         const ox = Math.min(c.x + c.w + gap, o.x + o.w) - Math.max(c.x - gap, o.x);
         if (ox <= 0) continue;
         const oy = Math.min(c.y + c.h + gap, o.y + o.h) - Math.max(c.y - gap, o.y);
         if (oy <= 0) continue;
-        cost += ox * oy * 30 + 400;
+        cost += (ox / S) * (oy / S) * 30 + 400;
       }
       for (let k = 0; k < obstacles.length; k++) {
         const o = obstacles[k];
@@ -200,7 +212,7 @@
         if (ox <= 0) continue;
         const oy = Math.min(c.y + c.h + gap, o.y + o.h) - Math.max(c.y - gap, o.y);
         if (oy <= 0) continue;
-        cost += ox * oy * 30 + 400;
+        cost += (ox / S) * (oy / S) * 30 + 400;
       }
       // 다른 점 덮음 — 라벨이 붙지 않은 점까지 모두 피한다(모바일 대표 라벨 포함)
       for (let j = 0; j < dotPts.length; j++) {
@@ -214,7 +226,7 @@
       // 점에서의 거리(가까울수록 좋음)
       const nx = Math.max(c.x, Math.min(it.x, c.x + c.w));
       const ny = Math.max(c.y, Math.min(it.y, c.y + c.h));
-      cost += Math.hypot(nx - it.x, ny - it.y) * 1.2;
+      cost += Math.hypot(nx - it.x, ny - it.y) / S * 1.2;
       return cost;
     };
 
@@ -222,7 +234,7 @@
       let c = 0;
       for (let j = 0; j < n; j++) {
         const o = items[j];
-        if (o !== it && Math.abs(o.x - it.x) < 56 && Math.abs(o.y - it.y) < 38) c++;
+        if (o !== it && Math.abs(o.x - it.x) < 56 * S && Math.abs(o.y - it.y) < 38 * S) c++;
       }
       return c;
     };
@@ -234,7 +246,7 @@
         for (const st of steps) {
           const c = candRect(it, d, st);
           const base = costOf(it, c, others);
-          const score = base + d.pen + st * 0.25;
+          const score = base + d.pen + (st / S) * 0.25;
           if (score < bestScore) { bestScore = score; bestBase = base; best = c; }
         }
       }
@@ -263,20 +275,21 @@
     order.forEach((it, k) => { it.lx = placed[k].x; it.ly = placed[k].y; it._rect = placed[k]; });
   }
 
-  function diagLabels(items, dotPts, obstacles, plot, compact) {
+  function diagLabels(items, dotPts, obstacles, plot, compact, S) {
+    S = S || 1;
     let ll = 0, lo = 0, ld = 0, oob = 0;
     const pairs = [];
     const n = items.length;
-    const coverR = compact ? 4.2 : 4.8;
+    const coverR = (compact ? 4.2 : 4.8) * S;
     for (let i = 0; i < n; i++) {
       const a = items[i];
-      if (a.lx < plot.x0 - 0.5 || a.lx + a.w > plot.x1 + 0.5 || a.ly < plot.y0 - 0.5 || a.ly + a.h > plot.y1 + 0.5) oob++;
+      if (a.lx < plot.x0 - 0.5 * S || a.lx + a.w > plot.x1 + 0.5 * S || a.ly < plot.y0 - 0.5 * S || a.ly + a.h > plot.y1 + 0.5 * S) oob++;
       for (let j = i + 1; j < n; j++) {
         const b = items[j];
-        if (a.lx < b.lx + b.w - 0.5 && b.lx < a.lx + a.w - 0.5 && a.ly < b.ly + b.h - 0.5 && b.ly < a.ly + a.h - 0.5) { ll++; pairs.push([a.no, b.no]); }
+        if (a.lx < b.lx + b.w - 0.5 * S && b.lx < a.lx + a.w - 0.5 * S && a.ly < b.ly + b.h - 0.5 * S && b.ly < a.ly + a.h - 0.5 * S) { ll++; pairs.push([a.no, b.no]); }
       }
       for (const o of obstacles) {
-        if (a.lx < o.x + o.w - 1 && o.x < a.lx + a.w - 1 && a.ly < o.y + o.h - 1 && o.y < a.ly + a.h - 1) lo++;
+        if (a.lx < o.x + o.w - 1 * S && o.x < a.lx + a.w - 1 * S && a.ly < o.y + o.h - 1 * S && o.y < a.ly + a.h - 1 * S) lo++;
       }
       for (let j = 0; j < dotPts.length; j++) {
         const d = dotPts[j];
@@ -287,6 +300,150 @@
       }
     }
     return { labels: n, labelLabelOverlaps: ll, pairs, labelObstacleOverlaps: lo, labelsCoveringDots: ld, outOfBounds: oob };
+  }
+
+  /* ---------------- 확대·이동 도우미 ---------------- */
+  const clampN = (n, a, b) => Math.max(a, Math.min(b, n));
+  const zoomScale = k => Math.min(1.22, Math.pow(k, 0.16));   // 확대할 때 글씨는 이만큼만 살짝 키운다(화면 px 배율)
+
+  function clampView(v, plot) {
+    v.k = clampN(v.k, 1, KMAX);
+    const pw = plot.x1 - plot.x0, ph = plot.y1 - plot.y0;
+    const vw = pw / v.k, vh = ph / v.k;
+    v.vx = clampN(v.vx, plot.x0, plot.x1 - vw);
+    v.vy = clampN(v.vy, plot.y0, plot.y1 - vh);
+    return v;
+  }
+  function fitTarget() { return { k: 1, vx: viewPlot.x0, vy: viewPlot.y0 }; }
+  function cancelAnim() { if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
+  function clearResolve() { if (resolveTimer) { clearTimeout(resolveTimer); resolveTimer = null; } }
+  function scheduleResolve(delay) {
+    clearResolve();
+    resolveTimer = setTimeout(() => { resolveTimer = null; if (state.view === 'map') renderMap(); }, delay == null ? 130 : delay);
+  }
+
+  // 보이는 그대로 갱신(저비용): 월드 변환·글씨 배율·점 크기·눈금 위치. 라벨 재계산은 renderMap() 이 맡는다.
+  function applyView() {
+    const svg = $('#svg');
+    const wrap = $('#mapwrap');
+    if (!svg || !viewPlot) return;
+    const plot = viewPlot;
+    const k = view.k, vx = view.vx, vy = view.vy;
+    const u = zoomScale(k) / k;
+    svg.style.setProperty('--u', u.toFixed(5));
+    const world = svg.querySelector('.world');
+    if (world) world.setAttribute('transform', `translate(${(plot.x0 - vx * k).toFixed(2)} ${(plot.y0 - vy * k).toFixed(2)}) scale(${k.toFixed(4)})`);
+    svg.querySelectorAll('[data-rb]').forEach(c => c.setAttribute('r', (Number(c.getAttribute('data-rb')) * u).toFixed(2)));
+    tickXEls.forEach(t => {
+      const sx = plot.x0 + (t.wx - vx) * k;
+      const on = sx >= plot.x0 - 0.01 && sx <= plot.x1 + 0.01;
+      t.line.style.display = on ? '' : 'none';
+      t.txt.style.display = on ? '' : 'none';
+      if (on) {
+        t.line.setAttribute('x1', sx.toFixed(1));
+        t.line.setAttribute('x2', sx.toFixed(1));
+        t.txt.setAttribute('x', sx.toFixed(1));
+      }
+    });
+    tickYEls.forEach(t => {
+      const sy = plot.y0 + (t.wy - vy) * k;
+      const on = sy >= plot.y0 - 0.01 && sy <= plot.y1 + 0.01;
+      t.line.style.display = on ? '' : 'none';
+      t.txt.style.display = on ? '' : 'none';
+      if (on) {
+        t.line.setAttribute('y1', sy.toFixed(1));
+        t.line.setAttribute('y2', sy.toFixed(1));
+        t.txt.setAttribute('y', (sy + 3.5).toFixed(1));
+      }
+    });
+    if (wrap) wrap.classList.toggle('zoomed', k > 1.02);
+    const zin = $('#zin'), zout = $('#zout');
+    if (zin) zin.disabled = k >= KMAX - 1e-4;
+    if (zout) zout.disabled = k <= 1 + 1e-4;
+  }
+
+  // 부드러운 확대·포커스(칩·리셋·+/− 버튼). 이동 중에는 applyView 로만 그리고, 끝나면 라벨을 다시 푼다.
+  function animateView(target, dur, done) {
+    cancelAnim(); clearResolve();
+    if (!viewPlot) return;
+    const plot = viewPlot;
+    const to = clampView({ k: target.k, vx: target.vx, vy: target.vy }, plot);
+    dur = dur == null ? 420 : dur;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) dur = 0;
+    if (dur <= 0) {
+      view.k = to.k; view.vx = to.vx; view.vy = to.vy;
+      applyView(); renderMap(); if (done) done();
+      return;
+    }
+    const pw = plot.x1 - plot.x0, ph = plot.y1 - plot.y0;
+    const from = { k: view.k, vx: view.vx, vy: view.vy };
+    const L0 = Math.log(from.k), L1 = Math.log(to.k);
+    const c0 = { x: from.vx + pw / (2 * from.k), y: from.vy + ph / (2 * from.k) };
+    const c1 = { x: to.vx + pw / (2 * to.k), y: to.vy + ph / (2 * to.k) };
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      view.k = Math.exp(L0 + (L1 - L0) * e);
+      const cx = c0.x + (c1.x - c0.x) * e, cy = c0.y + (c1.y - c0.y) * e;
+      view.vx = cx - pw / (2 * view.k); view.vy = cy - ph / (2 * view.k);
+      clampView(view, plot);
+      applyView();
+      if (p < 1) anim = { raf: requestAnimationFrame(step) };
+      else { anim = null; renderMap(); if (done) done(); }
+    };
+    anim = { raf: requestAnimationFrame(step) };
+  }
+
+  // 화면의 한 점(px,py — mapwrap 기준)을 중심으로 배율 factor 만큼 확대·축소
+  function zoomAtScreen(px, py, factor, animate) {
+    if (!viewPlot) return;
+    const plot = viewPlot;
+    const k0 = view.k;
+    const k2 = clampN(k0 * factor, 1, KMAX);
+    if (Math.abs(k2 - k0) < 0.002) return;
+    const wx = view.vx + (px - plot.x0) / k0;
+    const wy = view.vy + (py - plot.y0) / k0;
+    const vx = wx - (px - plot.x0) / k2;
+    const vy = wy - (py - plot.y0) / k2;
+    if (animate) { animateView({ k: k2, vx, vy }, 220); return; }
+    cancelAnim();
+    view.k = k2; view.vx = vx; view.vy = vy;
+    clampView(view, plot);
+    applyView();
+  }
+
+  // 와인 점들이 화면에 잘 들어오도록 그 묶음의 외접 사각형에 맞춰 확대·포커스
+  function focusDots(pts, opts) {
+    if (!viewPlot || !pts || !pts.length) { animateView(fitTarget(), 380); return; }
+    opts = opts || {};
+    const plot = viewPlot;
+    const pw = plot.x1 - plot.x0, ph = plot.y1 - plot.y0;
+    let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+    pts.forEach(p => {
+      if (p.x < minx) minx = p.x; if (p.x > maxx) maxx = p.x;
+      if (p.y < miny) miny = p.y; if (p.y > maxy) maxy = p.y;
+    });
+    const comp = !!(lastLayout && lastLayout.compact);
+    const padS = opts.pad != null ? opts.pad : (comp ? 20 : 68);   // 화면 px 여백(라벨 자리)
+    const bw = Math.max(8, maxx - minx), bh = Math.max(8, maxy - miny);
+    let k = Math.min((pw - padS * 2) / bw, (ph - padS * 2) / bh);
+    k = clampN(k, 1, opts.maxK || 3.4);
+    if (k < 1.18) k = 1;
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    const vx = cx - pw / (2 * k), vy = cy - ph / (2 * k);
+    animateView(clampView({ k, vx, vy }, plot), 420);
+  }
+
+  // 필터(★ 4.0점 이상 · ◆ 숨은 보석 · 칩)가 켜지면 그 와인들에 맞춰 확대, 모두 꺼지면 전체 보기로 복귀
+  function autoFocusForFilters() {
+    if (state.view !== 'map' || !viewPlot || !lastDots) return;
+    const active = state.quick || state.gem || state.chip;
+    if (!active) { animateView(fitTarget(), 380); return; }
+    const pts = [];
+    WINES.forEach(w => { if (matches(w, true)) { const d = lastDots.get(w.no); if (d) pts.push(d); } });
+    if (!pts.length) { animateView(fitTarget(), 380); return; }
+    focusDots(pts);
   }
 
   /* ---------------- 지도 렌더 ---------------- */
@@ -301,16 +458,49 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = '';
     const isGrape = state.tab === 'grape';
-    const fontPx = compact ? 10 : 10.5;
-    const labelH = compact ? 12.5 : 14;
-    const font = `500 ${fontPx}px "SUIT Variable", SUIT, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif`;
-
     const m = compact ? { l: 36, r: 8, t: 24, b: 42 } : { l: 64, r: 20, t: 26, b: 52 };
     const plot = { x0: m.l, y0: m.t, x1: W - m.r, y1: H - m.b };
+
+    // 컨테이너 크기·탭이 바뀌면 시야를 새 프레임에 맞춘다(확대 중이면 보던 중심을 유지)
+    const prev = lastFrame;
+    if (prev && prev.tab === state.tab && (prev.W !== W || prev.H !== H)) {
+      if (view.k > 1.001) {
+        const ofx = (view.vx + (prev.plot.x1 - prev.plot.x0) / view.k / 2 - prev.plot.x0) / (prev.plot.x1 - prev.plot.x0);
+        const ofy = (view.vy + (prev.plot.y1 - prev.plot.y0) / view.k / 2 - prev.plot.y0) / (prev.plot.y1 - prev.plot.y0);
+        view.vx = plot.x0 + ofx * (plot.x1 - plot.x0) - (plot.x1 - plot.x0) / view.k / 2;
+        view.vy = plot.y0 + ofy * (plot.y1 - plot.y0) - (plot.y1 - plot.y0) / view.k / 2;
+      } else {
+        view.vx = plot.x0; view.vy = plot.y0;
+      }
+    }
+    clampView(view, plot);
+    viewPlot = plot;
+    const k = view.k;
+    const zoomed = k > 1.02;
+    const zs = zoomScale(k);
+    const u = zs / k;                       // 화면 1px → 월드 단위
+    svg.style.setProperty('--u', u.toFixed(5));
+    wrap.classList.toggle('compact', compact);
+    wrap.classList.toggle('zoomed', zoomed);
+    // 지금 보이는 월드 영역(플롯 프레임 안)
+    const vp0 = {
+      x0: Math.max(plot.x0, view.vx), y0: Math.max(plot.y0, view.vy),
+      x1: Math.min(plot.x1, view.vx + (plot.x1 - plot.x0) / k),
+      y1: Math.min(plot.y1, view.vy + (plot.y1 - plot.y0) / k),
+    };
+    const inView = p => p.x >= vp0.x0 - 0.5 && p.x <= vp0.x1 + 0.5 && p.y >= vp0.y0 - 0.5 && p.y <= vp0.y1 + 0.5;
+    const scr2world = (sx, sy, sw, sh) => ({ x: view.vx + (sx - plot.x0) / k, y: view.vy + (sy - plot.y0) / k, w: sw / k, h: sh / k });
+
+    const fontPx = compact ? 10 : 10.5;
+    const labelH = compact ? 12.5 : 14;
+    const font = `500 ${fontPx * u}px "SUIT Variable", SUIT, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif`;
     const defs = el('defs', null, svg);
+    // 플롯 프레임(화면 고정) 바깥으로 그려지지 않게 자르는 클립
+    const wclip = el('clipPath', { id: 'wclip' }, defs);
+    el('rect', { x: plot.x0, y: plot.y0, width: plot.x1 - plot.x0, height: plot.y1 - plot.y0 }, wclip);
 
     let xOf, yOf, xticks, yticks, xTickFmt = v => v, yTickFmt = v => v;
-    let blobs = [], clusterLabels = [], dots = new Map(), dotTitle = [];
+    let blobs = [], clusterLabels = [], dots = new Map();
 
     if (isGrape) {
       const padX = compact ? 40 : 104;
@@ -323,13 +513,13 @@
       // 점 배치: (탄닌·바디, 과실 풍미) 칸마다 황금각 나선으로 흩뿌림
       const cells = new Map();
       WINES.forEach(w => {
-        const k = w.tb + '_' + w.fruit;
-        if (!cells.has(k)) cells.set(k, []);
-        cells.get(k).push(w);
+        const kk = w.tb + '_' + w.fruit;
+        if (!cells.has(kk)) cells.set(kk, []);
+        cells.get(kk).push(w);
       });
       const sx = xOf(2) - xOf(1), sy = yOf(4) - yOf(3);
-      cells.forEach((list, k) => {
-        const parts = k.split('_').map(Number);
+      cells.forEach((list, kk) => {
+        const parts = kk.split('_').map(Number);
         const tb = parts[0], fr = parts[1];
         const cx = xOf(tb), cy = yOf(fr), n = list.length;
         const rx = Math.min(24 * Math.sqrt(n), sx * 0.50);
@@ -343,7 +533,7 @@
         });
       });
 
-      // 클러스터 배경 영역 + 이름
+      // 클러스터 배경 영역 + 이름 (글씨·여백은 u 로 보정)
       CLUSTERS.forEach((c, ci) => {
         const pts = c.nos.map(no => dots.get(no)).filter(Boolean);
         const minx = Math.min(...pts.map(p => p.x)), maxx = Math.max(...pts.map(p => p.x));
@@ -355,22 +545,24 @@
 
         const nameText = c.name;
         const subText = compact ? `${c.n}종` : `${c.n}종 · ${c.sub}`;
-        const nw = measure(nameText, `700 ${compact ? 11 : 12.5}px "SUIT Variable", SUIT, system-ui, sans-serif`);
-        const sw2 = measure(subText, `400 ${compact ? 9.5 : 10.5}px "SUIT Variable", SUIT, system-ui, sans-serif`);
-        const bw = Math.max(nw, sw2) + 4;
+        const fsName = (compact ? 11 : 12.5) * u;
+        const fsSub = (compact ? 9.5 : 10.5) * u;
+        const nw = measure(nameText, `700 ${fsName}px "SUIT Variable", SUIT, system-ui, sans-serif`);
+        const sw2 = measure(subText, `400 ${fsSub}px "SUIT Variable", SUIT, system-ui, sans-serif`);
+        const bw = Math.max(nw, sw2) + 4 * u;
         let lx = bcx - brx * 0.95;
-        if (lx + bw > plot.x1 - 2) lx = plot.x1 - bw - 2;
-        if (lx < plot.x0 + 2) lx = plot.x0 + 2;
-        let lyName = bcy - bry - 24;   // 이름 기준선
-        let lySub = lyName + (compact ? 12 : 14);
+        if (lx + bw > plot.x1 - 2 * u) lx = plot.x1 - bw - 2 * u;
+        if (lx < plot.x0 + 2 * u) lx = plot.x0 + 2 * u;
+        let lyName = bcy - bry - 24 * u;   // 이름 기준선
+        let lySub = lyName + (compact ? 12 : 14) * u;
         let below = false;
-        if (lyName - 12 < plot.y0 + 12) { // 위 공간이 없으면 아래에
+        if (lyName - 12 * u < plot.y0 + 12 * u) { // 위 공간이 없으면 아래에
           below = true;
-          lyName = bcy + bry + 22;
-          lySub = lyName + (compact ? 12 : 14);
-          if (lySub > plot.y1 - 2) { lyName = bcy - bry + 20; lySub = lyName + 14; below = false; }
+          lyName = bcy + bry + 22 * u;
+          lySub = lyName + (compact ? 12 : 14) * u;
+          if (lySub > plot.y1 - 2 * u) { lyName = bcy - bry + 20 * u; lySub = lyName + 14 * u; below = false; }
         }
-        clusterLabels.push({ x: lx, yName: lyName, ySub: lySub, name: nameText, sub: subText, color: c.color, below, w: bw, h: (compact ? 24 : 28) });
+        clusterLabels.push({ x: lx, yName: lyName, ySub: lySub, name: nameText, sub: subText, color: c.color, below, w: bw, h: (compact ? 24 : 28) * u });
       });
     } else {
       // 가격 · 만족도 맵
@@ -399,9 +591,9 @@
       // 같은 (구매가, 평점) 중복점은 작게 흩어 놓기 (클램프 후 같은 X가 되는 점끼리 묶음)
       const groups = new Map();
       WINES.forEach(w => {
-        const k = clampPrice(w.price_used) + '_' + w.myscore;
-        if (!groups.has(k)) groups.set(k, []);
-        groups.get(k).push(w);
+        const kk = clampPrice(w.price_used) + '_' + w.myscore;
+        if (!groups.has(kk)) groups.set(kk, []);
+        groups.get(kk).push(w);
       });
       groups.forEach(list => {
         const n = list.length;
@@ -413,10 +605,17 @@
       });
     }
 
+    /* ---- 레이어: 화면 고정 클립 안의 월드(확대·이동에 따라 변환) ---- */
+    const viewport = el('g', { class: 'viewport', 'clip-path': 'url(#wclip)' }, svg);
+    const world = el('g', {
+      class: 'world',
+      transform: `translate(${(plot.x0 - view.vx * k).toFixed(2)} ${(plot.y0 - view.vy * k).toFixed(2)}) scale(${k.toFixed(4)})`,
+    }, viewport);
+
     /* ---- 배경(클러스터 영역) ---- */
     if (isGrape) {
       const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const g = el('g', { class: 'blobs' }, svg);
+      const g = el('g', { class: 'blobs' }, world);
       blobs.forEach((b, i) => {
         const id = 'bgrad' + i;
         const grad = el('radialGradient', { id, cx: '50%', cy: '50%', r: '50%' }, defs);
@@ -427,31 +626,19 @@
       });
     }
 
-    /* ---- 격자·축 ---- */
-    const gg = el('g', { class: 'grid' }, svg);
-    const axisY = el('g', { class: 'axes' }, svg);
+    /* ---- 격자(월드): 눈금선은 내용과 함께 움직이고, 눈금 숫자는 화면 고정 축에 붙는다 ---- */
+    const gg = el('g', { class: 'grid' }, world);
     xticks.forEach(v => {
       const x = xOf(v);
       el('line', { class: 'grid-line', x1: x, y1: plot.y0, x2: x, y2: plot.y1 }, gg);
-      el('line', { class: 'axis-line', x1: x, y1: plot.y1, x2: x, y2: plot.y1 + 4, 'stroke-opacity': '.7' }, axisY);
-      el('text', { class: 'axis-tick', x, y: plot.y1 + (compact ? 14 : 17), 'text-anchor': 'middle', text: xTickFmt(v) }, axisY);
     });
     yticks.forEach(v => {
       const y = yOf(v);
       el('line', { class: 'grid-line', x1: plot.x0, y1: y, x2: plot.x1, y2: y }, gg);
-      el('line', { class: 'axis-line', x1: plot.x0 - 4, y1: y, x2: plot.x0, y2: y, 'stroke-opacity': '.7' }, axisY);
-      el('text', { class: 'axis-tick', x: plot.x0 - 7, y: y + 3.5, 'text-anchor': 'end', text: yTickFmt(v) }, axisY);
     });
-    // 축 테두리(왼·아래)
-    el('line', { class: 'axis-line', x1: plot.x0, y1: plot.y0 - 6, x2: plot.x0, y2: plot.y1, 'stroke-opacity': '.55' }, axisY);
-    el('line', { class: 'axis-line', x1: plot.x0, y1: plot.y1, x2: plot.x1, y2: plot.y1, 'stroke-opacity': '.55' }, axisY);
 
-    if (isGrape) {
-      el('text', { class: 'axis-end', x: compact ? 8 : 12, y: plot.y0 + 8, text: '진한 과실 풍미 ↑' }, axisY);
-      el('text', { class: 'axis-end', x: compact ? 8 : 12, y: plot.y1 - 6, text: '은은함 · 미네랄 ↓' }, axisY);
-      el('text', { class: 'axis-end', x: plot.x0, y: plot.y1 + (compact ? 30 : 37), text: '← 가벼움 · 산뜻함' }, axisY);
-      el('text', { class: 'axis-end', x: plot.x1, y: plot.y1 + (compact ? 30 : 37), 'text-anchor': 'end', text: '묵직함 · 탄닌감 →' }, axisY);
-    } else {
+    /* ---- 가격 맵: 가성비 추천 구역 · 평균선 (월드) ---- */
+    if (!isGrape) {
       // 가성비 추천 구역 — 포도 품종 맵 클러스터와 같은 은은한 방사형 할로(radial halo)
       const zx1 = xOf(2.5), zy0 = plot.y0, zy1 = yOf(4.0);
       const darkZ = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -462,67 +649,101 @@
       el('stop', { offset: '100%', 'stop-color': goodHex, 'stop-opacity': 0 }, zgrad);
       const zclip = el('clipPath', { id: 'zclip' }, defs);
       el('rect', { x: plot.x0, y: plot.y0, width: plot.x1 - plot.x0, height: plot.y1 - plot.y0 }, zclip);
-      const zg = el('g', { class: 'zone', 'clip-path': 'url(#zclip)' }, svg);
+      const zg = el('g', { class: 'zone', 'clip-path': 'url(#zclip)' }, world);
       const zcx = (plot.x0 + zx1) / 2, zcy = (zy0 + zy1) / 2;
       el('ellipse', { cx: zcx.toFixed(1), cy: zcy.toFixed(1), rx: ((zx1 - plot.x0) * 0.68).toFixed(1), ry: ((zy1 - zy0) * 0.68).toFixed(1), fill: 'url(#zgrad)' }, zg);
-      el('text', { x: plot.x0 + 12, y: zy0 + (compact ? 19 : 21), fill: 'var(--c-good-ink)', 'font-size': compact ? 12 : 13, 'font-weight': 700, text: '가성비 추천' }, zg);
-      el('text', { x: plot.x0 + 12, y: zy0 + (compact ? 33 : 38), fill: 'var(--muted)', 'font-size': compact ? 9 : 10.5, text: (compact ? '≤2.5만 · 4.0점+' : `2.5만원 이하 · 4.0점 이상 · ${META.value.length}종`) }, zg);
+      el('text', { x: plot.x0 + 12 * u, y: zy0 + (compact ? 19 : 21) * u, fill: 'var(--c-good-ink)', 'font-size': (compact ? 12 : 13) * u, 'font-weight': 700, text: '가성비 추천' }, zg);
+      el('text', { x: plot.x0 + 12 * u, y: zy0 + (compact ? 33 : 38) * u, fill: 'var(--muted)', 'font-size': (compact ? 9 : 10.5) * u, text: (compact ? '≤2.5만 · 4.0점+' : `2.5만원 이하 · 4.0점 이상 · ${META.value.length}종`) }, zg);
       // 평균선
-      const ag = el('g', { class: 'avglines' }, svg);
+      const ag = el('g', { class: 'avglines' }, world);
       const ax = xOf(META.avg_paid), ay = yOf(META.my_avg);
-      el('line', { x1: ax, y1: plot.y0, x2: ax, y2: plot.y1, stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '3 5', opacity: .55 }, ag);
-      el('line', { x1: plot.x0, y1: ay, x2: plot.x1, y2: ay, stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '3 5', opacity: .55 }, ag);
+      el('line', { x1: ax, y1: plot.y0, x2: ax, y2: plot.y1, stroke: 'var(--accent)', 'stroke-width': 1 * u, 'stroke-dasharray': `${3 * u} ${5 * u}`, opacity: .55 }, ag);
+      el('line', { x1: plot.x0, y1: ay, x2: plot.x1, y2: ay, stroke: 'var(--accent)', 'stroke-width': 1 * u, 'stroke-dasharray': `${3 * u} ${5 * u}`, opacity: .55 }, ag);
       if (!compact) {
-        el('text', { x: ax + 4, y: plot.y1 - 5, fill: 'var(--faint)', 'font-size': 10, text: `평균 구매가 ${META.avg_paid}만원` }, ag);
-        el('text', { x: plot.x1 - 4, y: ay - 4, fill: 'var(--faint)', 'font-size': 10, 'text-anchor': 'end', text: `내 평점 평균 ${META.my_avg}` }, ag);
+        el('text', { x: ax + 4 * u, y: plot.y1 - 5 * u, fill: 'var(--faint)', 'font-size': 10 * u, text: `평균 구매가 ${META.avg_paid}만원` }, ag);
+        el('text', { x: plot.x1 - 4 * u, y: ay - 4 * u, fill: 'var(--faint)', 'font-size': 10 * u, 'text-anchor': 'end', text: `내 평점 평균 ${META.my_avg}` }, ag);
       }
-      el('text', { class: 'axis-end', x: compact ? 8 : 12, y: plot.y0 - 9, text: '내 평점 ↑' }, axisY);
-      el('text', { class: 'axis-end', x: plot.x1, y: plot.y1 + (compact ? 30 : 37), 'text-anchor': 'end', text: '구매가 (만원) →' }, axisY);
     }
 
-    /* ---- 클러스터 이름 ---- */
+    /* ---- 클러스터 이름 (월드) ---- */
     if (isGrape) {
-      const cg = el('g', { class: 'clabels' }, svg);
+      const cg = el('g', { class: 'clabels' }, world);
       clusterLabels.forEach(c => {
         el('text', { class: 'clabel-name', x: c.x, y: c.yName, fill: c.color, text: c.name }, cg);
         el('text', { class: 'clabel-sub', x: c.x, y: c.ySub, text: c.sub }, cg);
       });
     }
 
-    /* ---- 라벨 풀이 ---- */
+    /* ---- 라벨 풀이: 지금 보이는 영역(vp0) 안의 점만, 확대하면 모두 ---- */
     const items = [];
-    const obstacles = isGrape ? clusterLabels.map(c => ({ x: c.x - 2, y: c.yName - (compact ? 11 : 13), w: c.w, h: c.h })) : [];
-    if (!compact) obstacles.push({ x: W - 285, y: 6, w: 279, h: 34 });
+    const obstacles = [];
+    if (isGrape) {
+      clusterLabels.forEach(c => {
+        const o = { x: c.x - 2 * u, y: c.yName - (compact ? 11 : 13) * u, w: c.w, h: c.h };
+        if (o.x < vp0.x1 && o.x + o.w > vp0.x0 && o.y < vp0.y1 && o.y + o.h > vp0.y0) obstacles.push(o);
+      });
+      // 화면 고정 축 설명이 플롯 안쪽으로 걸치는 부분 — 라벨이 축 설명 글자 위에 깔리지 않게
+      obstacles.push(scr2world(compact ? 4 : 8, plot.y0 - 3, compact ? 92 : 104, compact ? 16 : 17));
+      obstacles.push(scr2world(compact ? 4 : 8, plot.y1 - 19, compact ? 98 : 112, 17));
+    }
+    if (!compact) obstacles.push(scr2world(W - 285, 6, 279, 34));   // 우상단 범례(화면 고정) 자리
+    // 우하단 확대·이동 버튼(화면 고정) 자리 — 라벨이 버튼 밑에 깔리지 않게
+    const hudEl = $('#mapHud');
+    if (hudEl) {
+      const hr = hudEl.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      if (hr.width > 0) {
+        const o = scr2world(hr.left - wr.left - 4, hr.top - wr.top - 4, hr.width + 8, hr.height + 8);
+        if (o.x < vp0.x1 && o.x + o.w > vp0.x0 && o.y < vp0.y1 && o.y + o.h > vp0.y0) obstacles.push(o);
+      }
+    }
     if (!isGrape) {
       // 가성비 추천 구역 제목 자리
-      obstacles.push({ x: plot.x0 + 8, y: plot.y0 + 4, w: compact ? 92 : 170, h: compact ? 34 : 40 });
+      obstacles.push({ x: plot.x0 + 8 * u, y: plot.y0 + 4 * u, w: (compact ? 92 : 170) * u, h: (compact ? 34 : 40) * u });
     }
     if (!compact && !isGrape) {
       // 평균선 캡션 자리
-      obstacles.push({ x: xOf(META.avg_paid) + 2, y: plot.y1 - 18, w: 112, h: 17 });
-      obstacles.push({ x: plot.x1 - 108, y: yOf(META.my_avg) - 18, w: 108, h: 17 });
+      obstacles.push({ x: xOf(META.avg_paid) + 2 * u, y: plot.y1 - 18 * u, w: 112 * u, h: 17 * u });
+      obstacles.push({ x: plot.x1 - 108 * u, y: yOf(META.my_avg) - 18 * u, w: 108 * u, h: 17 * u });
     }
     const visibleNo = new Set();
+    const inViewMatched = [];
     WINES.forEach(w => {
       const ok = matches(w, true);
-      const showLabel = ok && (!compact || w.featured);
       if (ok) visibleNo.add(w.no);
-      if (!showLabel) return;
+      if (!ok) return;
+      const d = dots.get(w.no);
+      if (inView(d)) inViewMatched.push(w);
+    });
+    const visibleMatched = inViewMatched.length;
+    // 모바일 1× 전체 보기는 대표(featured) 12종만. 확대하면 보이는 와인 모두, 또는 숨은 보석·칩 필터처럼
+    // 좁혀진 묶음(≤13종)이면 1× 에서도 이름을 전부 붙인다.
+    const narrowFilter = !!(state.quick || state.gem || state.chip);
+    const showAll = compact ? (k >= ZOOM_LABELS_MIN_K || (narrowFilter && visibleMatched <= 16)) : true;
+    inViewMatched.forEach(w => {
+      if (!(showAll || w.featured)) return;
       const d = dots.get(w.no);
       const text = w.short + (!isGrape && w.price_is_ref ? ' ○' : '');
-      const wd = measure(text, font) + 3;
-      items.push({ no: w.no, x: d.x, y: d.y, w: wd, h: labelH, text });
+      const wd = measure(text, font) + 3 * u;
+      items.push({ no: w.no, x: d.x, y: d.y, w: wd, h: labelH * u, text });
     });
-    const dotPts = Array.from(dots.entries()).map(([no, p]) => ({ no, x: p.x, y: p.y }));
-    solveLabels(items, dotPts, obstacles, plot, compact);
+    const dotPts = [];
+    dots.forEach((p, no) => { if (inView(p)) dotPts.push({ no, x: p.x, y: p.y }); });
+    solveLabels(items, dotPts, obstacles, vp0, compact, u);
     const itemByNo = new Map(items.map(it => [it.no, it]));
-    lastLayout = { W, H, compact, diag: diagLabels(items, dotPts, obstacles, plot, compact), renderedLabels: items.length };
+    lastDots = dots;
+    lastLayout = {
+      W, H, compact, k, zoomed, showAll, visibleMatched, renderedLabels: items.length,
+      hiddenLabels: visibleMatched - items.length,
+      diag: diagLabels(items, dotPts, obstacles, vp0, compact, u),
+    };
 
-    /* ---- 리더선 + 와인 점·라벨 ---- */
-    const lg = el('g', { class: 'leaders' }, svg);
-    const wg = el('g', { class: 'wines' }, svg);
+    /* ---- 리더선 + 와인 점·라벨 (월드) ---- */
+    const lg = el('g', { class: 'leaders' }, world);
+    const wg = el('g', { class: 'wines' }, world);
     // draw order: matched first (labels visible), then dim
     const ordered = WINES.slice().sort((a, b) => (visibleNo.has(a.no) ? 0 : 1) - (visibleNo.has(b.no) ? 0 : 1) || a.no - b.no);
+    const dotRb = compact ? 3.4 : 4;
+    const hitRb = compact ? 11 : 10;
     ordered.forEach(w => {
       const d = dots.get(w.no);
       const it = itemByNo.get(w.no);
@@ -536,16 +757,44 @@
         nx = Math.max(it.lx, Math.min(d.x, it.lx + it.w));
         ny = Math.max(it.ly, Math.min(d.y, it.ly + it.h));
         const dist = Math.hypot(nx - d.x, ny - d.y);
-        if (dist > 8.5) {
+        if (dist > 8.5 * u) {
           el('line', { class: 'lead', x1: d.x.toFixed(1), y1: d.y.toFixed(1), x2: nx.toFixed(1), y2: ny.toFixed(1) }, lg);
         }
       }
-      el('circle', { class: 'hit', cx: d.x.toFixed(1), cy: d.y.toFixed(1), r: compact ? 11 : 10 }, g);
-      el('circle', { class: 'dot', cx: d.x.toFixed(1), cy: d.y.toFixed(1), r: compact ? 3.4 : 4 }, g);
+      el('circle', { class: 'hit', cx: d.x.toFixed(1), cy: d.y.toFixed(1), r: (hitRb * u).toFixed(2), 'data-rb': hitRb }, g);
+      el('circle', { class: 'dot', cx: d.x.toFixed(1), cy: d.y.toFixed(1), r: (dotRb * u).toFixed(2), 'data-rb': dotRb }, g);
       if (it) {
-        el('text', { class: 'lbl', x: it.lx.toFixed(1), y: (it.ly + (compact ? 9.5 : 11)).toFixed(1), text: it.text }, g);
+        el('text', { class: 'lbl', x: it.lx.toFixed(1), y: (it.ly + (compact ? 9.5 : 11) * u).toFixed(2), text: it.text }, g);
       }
     });
+
+    /* ---- 축 (화면 고정): 확대·이동 중에도 눈금 숫자·축 설명이 프레임에 붙어 있어 현재 위치를 읽기 쉽다 ---- */
+    const axisY = el('g', { class: 'axes' }, svg);
+    tickXEls = []; tickYEls = [];
+    xticks.forEach(v => {
+      const wx = xOf(v);
+      const line = el('line', { class: 'axis-line', x1: 0, y1: plot.y1, x2: 0, y2: plot.y1 + 4, 'stroke-opacity': '.7' }, axisY);
+      const txt = el('text', { class: 'axis-tick', x: 0, y: plot.y1 + (compact ? 14 : 17), 'text-anchor': 'middle', text: xTickFmt(v) }, axisY);
+      tickXEls.push({ wx, line, txt });
+    });
+    yticks.forEach(v => {
+      const wy = yOf(v);
+      const line = el('line', { class: 'axis-line', x1: plot.x0 - 4, y1: 0, x2: plot.x0, y2: 0, 'stroke-opacity': '.7' }, axisY);
+      const txt = el('text', { class: 'axis-tick', x: plot.x0 - 7, y: 0, 'text-anchor': 'end', text: yTickFmt(v) }, axisY);
+      tickYEls.push({ wy, line, txt });
+    });
+    // 축 테두리(왼·아래)
+    el('line', { class: 'axis-line', x1: plot.x0, y1: plot.y0 - 6, x2: plot.x0, y2: plot.y1, 'stroke-opacity': '.55' }, axisY);
+    el('line', { class: 'axis-line', x1: plot.x0, y1: plot.y1, x2: plot.x1, y2: plot.y1, 'stroke-opacity': '.55' }, axisY);
+    if (isGrape) {
+      el('text', { class: 'axis-end', x: compact ? 8 : 12, y: plot.y0 + 8, text: '진한 과실 풍미 ↑' }, axisY);
+      el('text', { class: 'axis-end', x: compact ? 8 : 12, y: plot.y1 - 6, text: '은은함 · 미네랄 ↓' }, axisY);
+      el('text', { class: 'axis-end', x: plot.x0, y: plot.y1 + (compact ? 30 : 37), text: '← 가벼움 · 산뜻함' }, axisY);
+      el('text', { class: 'axis-end', x: plot.x1, y: plot.y1 + (compact ? 30 : 37), 'text-anchor': 'end', text: '묵직함 · 탄닌감 →' }, axisY);
+    } else {
+      el('text', { class: 'axis-end', x: compact ? 8 : 12, y: plot.y0 - 9, text: '내 평점 ↑' }, axisY);
+      el('text', { class: 'axis-end', x: plot.x1, y: plot.y1 + (compact ? 30 : 37), 'text-anchor': 'end', text: '구매가 (만원) →' }, axisY);
+    }
 
     /* ---- 범례 ---- */
     const lgEl = $('#mapLegend');
@@ -557,6 +806,9 @@
     ];
     if (!isGrape) legendItems.push(`<span class="lg"><i class="dot ref"></i>참고가 기준</span>`);
     lgEl.innerHTML = legendItems.join('');
+
+    lastFrame = { W, H, compact, tab: state.tab, plot: { ...plot } };
+    applyView();
   }
 
   /* ---------------- 목록 ---------------- */
@@ -789,13 +1041,16 @@
     // 탭
     $('#tabGrape').addEventListener('click', () => {
       if (state.view === 'map' && state.tab === 'grape') return;
+      cancelAnim(); clearResolve(); view.k = 1;
       state.view = 'map'; state.tab = 'grape'; state.chip = null; syncView();
     });
     $('#tabPrice').addEventListener('click', () => {
       if (state.view === 'map' && state.tab === 'price') return;
+      cancelAnim(); clearResolve(); view.k = 1;
       state.view = 'map'; state.tab = 'price'; state.chip = null; syncView();
     });
     $('#tabList').addEventListener('click', () => {
+      cancelAnim(); clearResolve();
       state.view = 'list'; state.chip = null; syncView();
     });
     // 목록 테이블/카드
@@ -817,6 +1072,7 @@
       $('#quickPick').classList.toggle('on', state.quick);
       $('#quickPick').setAttribute('aria-pressed', String(state.quick));
       rerenderVisible();
+      autoFocusForFilters();
     });
     // 숨은 보석 (내 점수 > 비비노)
     $('#quickGem').addEventListener('click', () => {
@@ -824,6 +1080,7 @@
       $('#quickGem').classList.toggle('on', state.gem);
       $('#quickGem').setAttribute('aria-pressed', String(state.gem));
       rerenderVisible();
+      autoFocusForFilters();
     });
     // 검색
     const q = $('#q');
@@ -856,17 +1113,21 @@
       renderPills();
       rerenderVisible();
     });
-    // 클러스터 바
+    // 클러스터 바: 칩을 누르면 그 클러스터·구역이 화면에 잘 들어오게 부드럽게 확대·포커스, 전체 칩은 1× 전체 보기
     $('#clusterBar').addEventListener('click', e => {
       const b = e.target.closest('button[data-chip]');
       if (!b) return;
       const id = b.dataset.chip || null;
       state.chip = (state.chip === id) ? null : id;
       renderClusterBar();
+      cancelAnim(); clearResolve();
       renderMap();
+      if (state.chip) autoFocusForFilters();
+      else animateView(fitTarget(), 380);
     });
-    // 지도 클릭(와인)
+    // 지도 클릭(와인) — 드래그·핀치 뒤에 따라오는 클릭은 무시해서 상세 모달과 충돌하지 않게
     $('#svg').addEventListener('click', e => {
+      if (suppressClick) { suppressClick = false; return; }
       const g = e.target.closest('.wine');
       if (!g || g.classList.contains('dim')) return;
       openModal(Number(g.dataset.no));
@@ -891,7 +1152,7 @@
     let rt = null;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = setTimeout(() => { if (state.view === 'map') renderMap(); }, 120);
+      rt = setTimeout(() => { cancelAnim(); clearResolve(); if (state.view === 'map') renderMap(); }, 120);
     });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => { if (state.view === 'map') renderMap(); });
@@ -901,20 +1162,141 @@
     });
   }
 
+  /* ---------------- 확대·이동 조작(휠·핀치·드래그·버튼) ---------------- */
+  function bindPanZoom() {
+    const wrap = $('#mapwrap');
+    const pointers = new Map();
+    let dragging = false, lastPt = null, pinch = null, moved = false, downPt = null;
+
+    wrap.addEventListener('pointerdown', e => {
+      if (e.target.closest('.mapHud') || e.target.closest('.mapLegend')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!viewPlot) return;
+      cancelAnim(); clearResolve();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        dragging = true; moved = false; suppressClick = false;
+        lastPt = { x: e.clientX, y: e.clientY };
+        downPt = { x: e.clientX, y: e.clientY };
+      } else if (pointers.size === 2) {
+        const [a, b] = Array.from(pointers.values());
+        const rect = wrap.getBoundingClientRect();
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        pinch = {
+          d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+          k: view.k,
+          wx: view.vx + (mx - rect.left - viewPlot.x0) / view.k,
+          wy: view.vy + (my - rect.top - viewPlot.y0) / view.k,
+        };
+        dragging = false; moved = true; suppressClick = true;
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const plot = viewPlot;
+      if (!plot) return;
+      if (pointers.size >= 2 && pinch) {
+        // 핀치: 두 손가락 거리 비율로 확대·축소 + 중점 이동(팬)을 함께
+        const [a, b] = Array.from(pointers.values());
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        const rect = wrap.getBoundingClientRect();
+        const mx = (a.x + b.x) / 2 - rect.left, my = (a.y + b.y) / 2 - rect.top;
+        const target = clampN(pinch.k * (d / pinch.d), 1, KMAX);
+        view.k = target;
+        view.vx = pinch.wx - (mx - plot.x0) / target;
+        view.vy = pinch.wy - (my - plot.y0) / target;
+        clampView(view, plot);
+        applyView();
+      } else if (dragging && lastPt) {
+        const dx = e.clientX - lastPt.x, dy = e.clientY - lastPt.y;
+        lastPt = { x: e.clientX, y: e.clientY };
+        if (!moved && downPt && Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 6) {
+          moved = true; suppressClick = true; wrap.classList.add('drag');   // 이동 threshold: 6px
+        }
+        if (moved) {
+          view.vx -= dx / view.k; view.vy -= dy / view.k;
+          clampView(view, plot);
+          applyView();
+        }
+      }
+    });
+
+    function up(e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        // 핀치 → 한 손가락 팬으로 전환
+        const p = Array.from(pointers.values())[0];
+        lastPt = { x: p.x, y: p.y }; pinch = null; dragging = true;
+        scheduleResolve(140);
+      } else if (pointers.size === 0) {
+        const wasMoved = moved || !!pinch;
+        dragging = false; pinch = null; lastPt = null; downPt = null;
+        wrap.classList.remove('drag');
+        if (wasMoved) scheduleResolve(60);
+      }
+    }
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+
+    // 마우스 휠 확대·축소(커서 위치 기준)
+    wrap.addEventListener('wheel', e => {
+      if (!viewPlot) return;
+      e.preventDefault();
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+      const rate = e.ctrlKey ? 0.01 : 0.002;      // 트랙패드 핀치(ctrl+wheel)는 델타가 작다
+      const factor = clampN(Math.exp(-dy * rate), 0.7, 1.4);
+      const rect = wrap.getBoundingClientRect();
+      zoomAtScreen(e.clientX - rect.left, e.clientY - rect.top, factor, false);
+      scheduleResolve(150);
+    }, { passive: false });
+
+    wrap.addEventListener('dblclick', e => {
+      if (e.target.closest('.wine') || e.target.closest('.mapHud')) return;
+      const rect = wrap.getBoundingClientRect();
+      zoomAtScreen(e.clientX - rect.left, e.clientY - rect.top, 1.6, true);
+    });
+
+    $('#zin').addEventListener('click', () => {
+      if (!viewPlot) return;
+      zoomAtScreen((viewPlot.x0 + viewPlot.x1) / 2, (viewPlot.y0 + viewPlot.y1) / 2, 1.4, true);
+    });
+    $('#zout').addEventListener('click', () => {
+      if (!viewPlot) return;
+      zoomAtScreen((viewPlot.x0 + viewPlot.x1) / 2, (viewPlot.y0 + viewPlot.y1) / 2, 1 / 1.4, true);
+    });
+    $('#zfit').addEventListener('click', () => {
+      if (!viewPlot) return;
+      animateView(fitTarget(), 380);
+    });
+  }
+
   /* ---------------- 시작 ---------------- */
   renderHeader();
   renderPills();
   renderClusterBar();
   updateFilterBadge();
   bind();
+  bindPanZoom();
   syncView();
 
   // 시안 검수용: 콘솔에서 상태 조작 가능
   window.__winePreview = {
     state, openModal, closeModal,
     diag() { return lastLayout && Object.assign({}, lastLayout); },
+    view() { return { k: view.k, vx: view.vx, vy: view.vy }; },
+    busy() { return !!anim || !!resolveTimer; },
+    fit(animate) { if (viewPlot) animateView(fitTarget(), animate ? 380 : 0); },
+    zoom(factor) {
+      if (!viewPlot) return;
+      zoomAtScreen((viewPlot.x0 + viewPlot.x1) / 2, (viewPlot.y0 + viewPlot.y1) / 2, factor, false);
+      clearResolve(); renderMap();
+    },
     show(tab, opts) {
       opts = opts || {};
+      cancelAnim(); clearResolve(); view.k = 1;
       state.view = opts.view || 'map';
       state.tab = tab || 'grape';
       state.chip = opts.chip || null;

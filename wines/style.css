@@ -203,45 +203,50 @@ h1{ margin:9px 0 4px; font-size:27px; letter-spacing:-0.035em; line-height:1.2; 
 /* ---------- map ---------- */
 #mapView{ margin-top:2px; }
 .mapwrap{
-  position:relative; overflow:hidden;
+  position:relative; overflow:hidden; touch-action:none;
   height: clamp(420px, calc(100vh - 314px), 660px);
   border:1px solid var(--line); border-radius:var(--radius);
   background:var(--mapbg), rgba(255,255,255,.012);
   box-shadow:var(--shadow);
+  cursor:grab;
 }
-#svg{ display:block; width:100%; height:100%; user-select:none; -webkit-user-select:none; }
+.mapwrap.drag{ cursor:grabbing; }
+#svg{ display:block; width:100%; height:100%; user-select:none; -webkit-user-select:none; touch-action:none; }
 #svg text{ font-family:inherit; }
 .axis-line{ stroke:var(--line-strong); stroke-width:1; }
-.grid-line{ stroke:var(--line); stroke-width:1; stroke-dasharray:2 5; }
+.grid-line{ stroke:var(--line); stroke-width:calc(1px * var(--u,1)); stroke-dasharray:calc(2px * var(--u,1)) calc(5px * var(--u,1)); }
 .axis-tick{ fill:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
 .axis-end{ fill:var(--muted); font-size:11.5px; font-weight:600; letter-spacing:-.01em; }
 .axis-title{ fill:var(--faint); font-size:10.5px; letter-spacing:.02em; }
 
 .c-blob{ opacity:1; }
-.clabel-name{ font-size:12.5px; font-weight:700; letter-spacing:-.01em; }
-.clabel-sub{ font-size:10.5px; fill:var(--muted); }
+/* --u: 화면 1px 에 해당하는 월드 단위(확대 배율 보정). 1× 전체 보기에서는 1 */
+.clabel-name{ font-size:calc(12.5px * var(--u,1)); font-weight:700; letter-spacing:-.01em; }
+.clabel-sub{ font-size:calc(10.5px * var(--u,1)); fill:var(--muted); }
+.mapwrap.compact .clabel-name{ font-size:calc(11px * var(--u,1)); }
+.mapwrap.compact .clabel-sub{ font-size:calc(9.5px * var(--u,1)); }
 
 .wine{ cursor:pointer; transition:opacity .2s ease; }
 .wine .hit{ fill:transparent; }
-.wine .dot{ stroke:var(--bg); stroke-width:1.6; }
+.wine .dot{ stroke:var(--bg); stroke-width:calc(1.6px * var(--u,1)); }
 .wine.st-red .dot{ fill:var(--c-red); }
 .wine.st-white .dot{ fill:var(--c-white); }
 .wine.st-spark .dot{ fill:var(--c-spark); }
 .wine.st-rose .dot{ fill:var(--c-rose); }
-.wine.ref .dot{ fill:var(--bg); stroke-width:2; stroke-dasharray:2.2 2; }
+.wine.ref .dot{ fill:var(--bg); stroke-width:calc(2px * var(--u,1)); stroke-dasharray:calc(2.2px * var(--u,1)) calc(2px * var(--u,1)); }
 .wine.ref.st-red .dot{ stroke:var(--c-red); }
 .wine.ref.st-white .dot{ stroke:var(--c-white); }
 .wine.ref.st-spark .dot{ stroke:var(--c-spark); }
 .wine.ref.st-rose .dot{ stroke:var(--c-rose); }
 .wine .lbl{
-  font-size:11px; fill:var(--text); opacity:.88;
-  paint-order:stroke; stroke:var(--halo); stroke-width:2.5px; stroke-linejoin:round;
+  font-size:calc(11px * var(--u,1)); fill:var(--text); opacity:.88;
+  paint-order:stroke; stroke:var(--halo); stroke-width:calc(2.5px * var(--u,1)); stroke-linejoin:round;
   letter-spacing:-.01em;
 }
 .wine .lead{ display:none; }
-.leaders line{ stroke:var(--faint); stroke-width:1; fill:none; stroke-opacity:.75; }
+.leaders line{ stroke:var(--faint); stroke-width:calc(1px * var(--u,1)); fill:none; stroke-opacity:.75; }
 .wine .halo:hover{ }
-.wine:hover .dot, .wine.hot .dot{ r:6; }
+.wine:hover .dot, .wine.hot .dot{ r:calc(6px * var(--u,1)); }
 .wine:hover .lbl, .wine.hot .lbl{ opacity:1; font-weight:700; }
 .wine.dim{ opacity:.08; pointer-events:none; }
 .wine.dim .lbl{ display:none; }
@@ -258,6 +263,23 @@ h1{ margin:9px 0 4px; font-size:27px; letter-spacing:-0.035em; line-height:1.2; 
   border:1px solid var(--line); border-radius:999px; padding:5px 11px;
   backdrop-filter:blur(6px); pointer-events:none;
 }
+.mapHud{
+  position:absolute; right:12px; bottom:58px; z-index:7;
+  display:flex; flex-direction:column; align-items:stretch; gap:6px;
+}
+.mapHud button{
+  width:34px; height:34px; padding:0; border-radius:10px; border:1px solid var(--line);
+  background:color-mix(in srgb, var(--bg) 75%, transparent);
+  color:var(--text); font:inherit; font-size:17px; line-height:1; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  backdrop-filter:blur(6px);
+  transition:border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.mapHud button:hover{ border-color:var(--line-strong); }
+.mapHud button:active{ transform:scale(.95); }
+.mapHud button:disabled{ opacity:.38; cursor:default; }
+.mapHud #zfit{ width:auto; padding:0 9px; font-size:12px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
+.mapHud #zfit .zico{ font-size:14px; line-height:1; }
 .mapLegend .lg{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .mapLegend .dot{ width:8px; height:8px; border-radius:50%; }
 .mapLegend .dot.red{ background:var(--c-red); }
@@ -486,6 +508,10 @@ footer.foot b{ color:var(--muted); font-weight:500; }
   .mapLegend{ display:none; }
   .barhint{ display:none; }
   .mapHint{ display:none; }
+  .mapHud{ right:8px; bottom:46px; gap:5px; }
+  .mapHud button{ width:36px; height:36px; font-size:18px; }
+  .mapHud #zfit{ height:32px; width:auto; font-size:12px; padding:0 9px; }
+  .mapHud #zfit .zico{ font-size:13px; }
   .hintline{ display:flex; flex-wrap:wrap; align-items:center; gap:3px 10px; padding:6px 2px 0; font-size:11px; color:var(--muted); }
   .hintline span{ display:inline-flex; align-items:center; white-space:nowrap; }
   .clusterBar{ padding-top:6px; }

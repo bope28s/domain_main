@@ -73,10 +73,15 @@
       <div class="mapwrap" id="mapwrap">
         <svg id="svg" role="img" aria-label="와인 도식 맵"></svg>
         <div class="mapLegend" id="mapLegend"></div>
+        <div class="mapHud" id="mapHud" role="group" aria-label="지도 확대·이동">
+          <button type="button" id="zin" aria-label="확대" title="확대">+</button>
+          <button type="button" id="zout" aria-label="축소" title="축소">−</button>
+          <button type="button" id="zfit" aria-label="전체 보기" title="전체 보기 (1×)"><span class="zico" aria-hidden="true">⤢</span>전체</button>
+        </div>
       </div>
       <div class="clusterBar" id="clusterBar"></div>
       <div class="hintline" id="hintLine" aria-hidden="true">
-        <span><i class="dot red"></i>레드</span><span><i class="dot white"></i>화이트</span><span><i class="dot spark"></i>스파클링</span><span><i class="dot rose"></i>로제</span><span class="hsep">점을 눌러 상세 보기</span>
+        <span><i class="dot red"></i>레드</span><span><i class="dot white"></i>화이트</span><span><i class="dot spark"></i>스파클링</span><span><i class="dot rose"></i>로제</span><span class="hsep">끌어서 이동 · 핀치로 확대 · 점을 눌러 상세 보기</span>
       </div>
     </section>
 
