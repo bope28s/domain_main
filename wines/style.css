@@ -513,3 +513,9 @@ footer.foot b{ color:var(--muted); font-weight:500; }
 @media (min-width:721px){
   .seg .short{ display:none; }
 }
+
+/* 검색엔진용 정적 목록 — 화면에 그리지 않고 레이아웃·스크롤에 영향 없음 (books/index.html 과 동일) */
+.sr-only{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+  overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap;
+}
