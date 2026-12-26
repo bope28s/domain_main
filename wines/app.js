@@ -155,10 +155,16 @@
     setText($('#gemN'), (META.gems || []).length);
     const H = META.highlights;
     if (H && H.most && H.best && H.grape) {
+      // 2026-12-27 사용자 확정: 칩 테두리 없이 가운데 점(·)으로 이은 한 줄 요약,
+      // 최애 품종은 괄호 안에 종수·병수(해당 품종 와인들의 시음 횟수 합)를 함께 표기.
+      const gq = H.grape.bottles != null ? `${H.grape.count}종·${H.grape.bottles}병` : `${H.grape.count}종`;
+      const sep = `<span class="hsep" aria-hidden="true"> · </span>`;
       setHTML($('#highlights'),
-        `<span class="hl"><span class="hk">최다 시음:</span><b>${esc(H.most.name)}</b><span class="hv">(${H.most.times}회)</span></span>` +
-        `<span class="hl"><span class="hk">최고 점수:</span><b>${esc(H.best.name)}</b><span class="hv">(${fmt(H.best.score)})</span></span>` +
-        `<span class="hl"><span class="hk">최애 품종:</span><b>${esc(H.grape.name)}</b></span>`);
+        `<span class="hlsum">` +
+        `<span class="hk">최다</span> <b>${esc(H.most.name)}</b><span class="hv">(${H.most.times}회)</span>` + sep +
+        `<span class="hk">최고</span> <b>${esc(H.best.name)}</b><span class="hv">(${fmt(H.best.score)})</span>` + sep +
+        `<span class="hk">최애</span> <b>${esc(H.grape.name)}</b><span class="hv">(${gq})</span>` +
+        `</span>`);
     }
   }
 
