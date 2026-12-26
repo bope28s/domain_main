@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%2315151a%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2233%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%20fill%3D%22%23f5f3ff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22700%22%3EP%26amp%3BS%3C%2Ftext%3E%3C%2Fsvg%3E" />
+  <title>마신 와인 기록 · Play &amp; Stay</title>
+  <meta name="description" content="2024–2026년에 시음한 71종 와인의 기록. 포도 품종 지도에서 취향의 지형을 보고, 가격·만족도 지도에서 가성비를 찾습니다. 와인마다 한 줄 시음평과 특징, 시음시기." />
+
+  <!-- 검색·공유 메타 -->
+  <link rel="canonical" href="https://www.jake82.com/wines/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="마신 와인 기록 · Play &amp; Stay" />
+  <meta property="og:description" content="2024–2026년에 시음한 71종 와인의 기록. 포도 품종 지도에서 취향의 지형을 보고, 가격·만족도 지도에서 가성비를 찾습니다. 와인마다 한 줄 시음평과 특징, 시음시기." />
+  <meta property="og:url" content="https://www.jake82.com/wines/" />
+  <meta property="og:site_name" content="Play &amp; Stay" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="마신 와인 기록 · Play &amp; Stay" />
+  <meta name="twitter:description" content="2024–2026년에 시음한 71종 와인의 기록. 포도 품종 지도에서 취향의 지형을 보고, 가격·만족도 지도에서 가성비를 찾습니다. 와인마다 한 줄 시음평과 특징, 시음시기." />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W0SB0LXMVP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-W0SB0LXMVP');
+  </script>
+
+  <!-- SUIT 폰트: Google Fonts에 없어(400) 요청이 실패하므로 링크하지 않고, 설치된 SUIT가 있으면 쓰고 없으면 system-ui로 대체한다(books/와 같은 결과). -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page">
+  <div class="wrap">
+    <a class="back" href="/"><span>←</span><span>Play &amp; Stay</span></a>
+
+    <header class="top">
+      <h1>마신 와인 기록</h1>
+      <p class="lead">포도 품종 지도에서 취향의 지형을 보고, 가격·만족도 지도에서 가성비를 찾습니다. <span class="dimtxt">점을 누르면 시음평과 특징을 읽습니다.</span></p>
+      <div class="stats" id="stats"></div>
+      <div class="highlights" id="highlights" aria-label="기록 하이라이트"></div>
+    </header>
+
+    <div class="toolbar">
+      <div class="seg" role="tablist" aria-label="도식 맵 전환">
+        <button id="tabGrape" role="tab" aria-selected="true" class="on">포도 품종 맵</button>
+        <button id="tabPrice" role="tab" aria-selected="false">가격 <span class="long">· 만족도 </span>맵</button>
+        <button id="tabList" role="tab" aria-selected="false">목록 보기</button>
+      </div>
+      <button class="quick" id="quickPick" aria-pressed="false" title="내 평점 4.0점 이상인 와인만 강조합니다">
+        <span class="star">★</span><span>4.0점 이상</span><span class="n" id="quickN"></span>
+      </button>
+      <button class="quick gem" id="quickGem" aria-pressed="false" title="내 평점이 비비노 평점보다 높은 와인만 강조합니다">
+        <span class="gemico" aria-hidden="true">◆</span><span>숨은 보석</span><span class="paren"> (내 점수 &gt; 비비노)</span><span class="n" id="gemN"></span>
+      </button>
+      <div class="search">
+        <input id="q" type="search" placeholder="와인·품종·산지·생산자로 찾기" aria-label="검색" />
+        <button class="clr" id="clr" aria-label="검색 지우기">✕</button>
+      </div>
+      <button class="filterToggle" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">
+        필터 <span class="fcount" id="fcount" hidden>0</span><span class="caret">▾</span>
+      </button>
+      <div class="filters" id="filterPanel">
+        <div class="pills grow" id="stylePills" aria-label="스타일 필터"></div>
+        <div class="pills" id="countryPills" aria-label="국가 필터"></div>
+      </div>
+    </div>
+
+    <section id="mapView" aria-label="와인 지도">
+      <div class="mapwrap" id="mapwrap">
+        <svg id="svg" role="img" aria-label="와인 도식 맵"></svg>
+        <div class="mapLegend" id="mapLegend"></div>
+      </div>
+      <div class="clusterBar" id="clusterBar"></div>
+      <div class="hintline" id="hintLine" aria-hidden="true">
+        <span><i class="dot red"></i>레드</span><span><i class="dot white"></i>화이트</span><span><i class="dot spark"></i>스파클링</span><span><i class="dot rose"></i>로제</span><span class="hsep">점을 눌러 상세 보기</span>
+      </div>
+    </section>
+
+    <section id="listView" hidden aria-label="와인 목록">
+      <div class="listhead">
+        <div class="listcount" id="listCount"></div>
+        <div class="seg sm" role="tablist" aria-label="목록 보기 방식">
+          <button id="viewTable" role="tab" aria-selected="true" class="on">테이블</button>
+          <button id="viewCards" role="tab" aria-selected="false">카드</button>
+        </div>
+      </div>
+      <div class="tblwrap" id="tblwrap"><table class="wtable" id="wtable"></table></div>
+      <div class="cards" id="cards" hidden></div>
+    </section>
+
+    <footer class="foot">
+      <span><b>기록</b> · 원천: Google Drive ‘Wine’ 폴더 사진 181장 판독 · 2026-12-26 확정 71종(빈티지 병합) · 비비노 평점 2026-12-26 조회 · 보틀 이미지: Vivino 공개 페이지(2종은 공개 상품 이미지)</span>
+      <span>jake82.com/wines/</span>
+    </footer>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="close" aria-label="닫기" data-close>✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
