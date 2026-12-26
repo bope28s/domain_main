@@ -200,7 +200,10 @@ h1{ margin:9px 0 4px; font-size:27px; letter-spacing:-0.035em; line-height:1.2; 
 .pill.c-rose .sw{ background:var(--c-rose); }
 .pills .gap{ width:2px; }
 .pilllabel{ align-self:center; font-size:11px; color:var(--faint); letter-spacing:-.01em; padding:0 2px 0 0; white-space:nowrap; }
-.ypill .n{ font-variant-numeric:tabular-nums; }
+.ypill{ gap:5px; }
+.ypill .y{ color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; }
+.ypill .n{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ypill .n .sep{ font-style:normal; margin:0 3px; }
 
 /* ---------- map ---------- */
 #mapView{ margin-top:2px; }
@@ -326,7 +329,7 @@ h1{ margin:9px 0 4px; font-size:27px; letter-spacing:-0.035em; line-height:1.2; 
 table.wtable{ width:100%; border-collapse:collapse; min-width:1040px; table-layout:fixed; }
 .wtable col.col-no{ width:36px; } .wtable col.col-wine{ width:296px; } .wtable col.col-style{ width:78px; }
 .wtable col.col-region{ width:140px; } .wtable col.col-vin{ width:74px; } .wtable col.col-price{ width:70px; }
-.wtable col.col-my{ width:62px; } .wtable col.col-viv{ width:56px; } .wtable col.col-times{ width:44px; }
+.wtable col.col-my{ width:62px; } .wtable col.col-viv{ width:56px; } .wtable col.col-times{ width:58px; }
 .wtable th{
   position:sticky; top:0; z-index:1;
   text-align:left; font-size:11px; font-weight:600; letter-spacing:.02em; color:var(--faint);
@@ -347,6 +350,7 @@ table.wtable{ width:100%; border-collapse:collapse; min-width:1040px; table-layo
 .wtable .c-style{ white-space:nowrap; }
 .wtable .c-region{ color:var(--muted); font-size:11.5px; line-height:1.45; }
 .wtable .c-num{ text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.wtable .c-times small{ display:block; font-size:9.5px; line-height:1.3; color:var(--faint); letter-spacing:-.01em; }
 .wtable .c-review{ color:var(--muted); font-size:11.5px; line-height:1.5; }
 .wtable .empty td{ text-align:center; color:var(--muted); padding:36px 0; }
 
@@ -513,6 +517,10 @@ footer.foot b{ color:var(--muted); font-weight:500; }
   .filters.open{ display:flex; }
   .filters .pills{ flex-wrap:wrap; overflow:visible; }
   .pill{ padding:5px 9px; font-size:11.5px; }
+  /* 모바일: 연도 칩 3개가 한 줄에 들어가도록(필터 패널을 열어도 지도가 뷰포트 안에 맞게) */
+  .ypill{ gap:4px; padding:5px 6px; }
+  .ypill .n{ font-size:10px; }
+  .ypill .n .sep{ margin:0 1px; }
   .mapwrap{ height:58vh; min-height:280px; }
   .mapLegend{ display:none; }
   .barhint{ display:none; }

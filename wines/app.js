@@ -43,7 +43,39 @@
   // 숨은 보석: 내 점수 > 비비노 평점 (2026-12-26 확정 필터)
   const isGem = w => w.vivino != null && w.myscore != null && w.myscore > w.vivino;
 
-  // 시음 연도: 최근 시음시기(YYYY-MM)의 연도. 없으면 시음시기 목록의 마지막 값에서 뽑고, 그것도 없으면 ''(연도 미상)
+  /* ---------------- 시음 연도 집계 (2026-12-27 개편) ----------------
+     최근 시음 연도가 아니라 전체 시음시기(dates_list) 기준으로 연도마다 잡는다.
+     - 연도별 종수: 그 해에 1회 이상 마신 고유 와인 수(여러 해에 마신 와인은 각 연도에 모두 포함)
+     - 연도별 병수: 그 해에 마신 병수 합. dates_list는 한 달에 여러 번 마신 횟수를 한 항목으로 합쳐 두므로
+       (예: 2025-03에 두 번 → dates_list '2025-03' 하나), dates_full의 월별 횟수로 가중한다.
+       전 연도 병수 합 = META.bottles(94). dates_list가 없으면 recent의 연도로 대체하고 병수는 times.
+     예) 타카 쇼블: 전체 1종 6병 → 2025년 1종·3병, 2026년 1종·3병 양쪽에 잡힌다. */
+  const yearInfo = new Map();   // no -> { years: ['2024', ...], bottles: { 2024: 2, ... } }
+  function buildYearInfo(w) {
+    let yi = yearInfo.get(w.no);
+    if (yi) return yi;
+    const dl = Array.isArray(w.dates_list) ? w.dates_list : [];
+    const mc = {};
+    (w.dates_full || []).forEach(d => { const m = String(d).slice(0, 7); mc[m] = (mc[m] || 0) + 1; });
+    const bottles = {};
+    dl.forEach(d => {
+      const m7 = String(d).slice(0, 7), y = m7.slice(0, 4);
+      if (!/^\d{4}$/.test(y)) return;
+      bottles[y] = (bottles[y] || 0) + Math.max(1, mc[m7] || 0);
+    });
+    if (!dl.length) {
+      const m = /^(\d{4})/.exec(String(w.recent || ''));
+      if (m) bottles[m[1]] = w.times || 1;
+    }
+    yi = { years: Object.keys(bottles).sort(), bottles };
+    yearInfo.set(w.no, yi);
+    return yi;
+  }
+  // 그 와인을 마신 연도들(오래된 해 → 최신). 없으면 [](연도 미상)
+  function yearsOf(w) { return buildYearInfo(w).years; }
+  function yearHas(w, y) { return buildYearInfo(w).years.indexOf(y) >= 0; }
+  function yearBottles(w, y) { return buildYearInfo(w).bottles[y] || 0; }
+  // 최근 시음시기(YYYY-MM)의 연도 — 기존 호출 호환용
   function yearOf(w) {
     const list = Array.isArray(w.dates_list) ? w.dates_list : [];
     const s = String(w.recent || list[list.length - 1] || '');
@@ -51,9 +83,11 @@
     return m ? m[1] : '';
   }
   const YEARS = (() => {
-    const c = {};
-    WINES.forEach(w => { const y = yearOf(w); if (y) c[y] = (c[y] || 0) + 1; });
-    return Object.keys(c).sort((a, b) => b.localeCompare(a)).map(y => ({ year: y, n: c[y] }));
+    const n = {}, b = {};
+    WINES.forEach(w => {
+      yearsOf(w).forEach(y => { n[y] = (n[y] || 0) + 1; b[y] = (b[y] || 0) + yearBottles(w, y); });
+    });
+    return Object.keys(n).sort((x, y) => y.localeCompare(x)).map(y => ({ year: y, n: n[y], bottles: b[y] }));
   })();
 
   const fmt = n => {
@@ -71,7 +105,7 @@
   function matches(w, includeChip) {
     if (state.style !== '전체' && w.main_style !== state.style) return false;
     if (state.country !== '전체' && w.country !== state.country) return false;
-    if (state.year && yearOf(w) !== state.year) return false;
+    if (state.year && !yearHas(w, state.year)) return false;
     if (state.quick && !((w.myscore || 0) >= 4.0)) return false;
     if (state.gem && !isGem(w)) return false;
     if (state.q) {
@@ -132,7 +166,7 @@
     const yp = $('#yearPills');
     if (yp) {
       yp.innerHTML = `<span class="pilllabel" aria-hidden="true">시음 연도</span>` + YEARS.map(y =>
-        `<button class="pill ypill${state.year === y.year ? ' on' : ''}" data-year="${y.year}" aria-pressed="${state.year === y.year}" title="${y.year}년에 시음한 와인만 보기">${y.year} <span class="n">${y.n}종</span></button>`
+        `<button class="pill ypill${state.year === y.year ? ' on' : ''}" data-year="${y.year}" aria-pressed="${state.year === y.year}" title="${y.year}년에 마신 와인만 보기 — ${y.n}종 · ${y.bottles}병"><span class="y">${y.year}</span><span class="n">${y.n}종<i class="sep">·</i>${y.bottles}병</span></button>`
       ).join('');
     }
   }
@@ -872,7 +906,18 @@
           <th style="text-align:center">시음</th><th>내 한 줄 시음평</th>
         </tr></thead>`;
 
-  function listRowHTML(w) {
+  // 연도 블록 안에서의 시음 횟수 표기: 그 해에 마신 병수(yb)가 총 병수(w.times)와 다르면 함께 보여 준다
+  function timesCellHTML(w, yb) {
+    const n = yb == null ? w.times : yb;
+    const extra = n !== w.times ? `<small>총 ${w.times}회</small>` : '';
+    return `${n}회${extra}`;
+  }
+  function timesCardHTML(w, yb) {
+    const n = yb == null ? w.times : yb;
+    return n !== w.times ? `시음 ${n}회(총 ${w.times}회)` : `시음 ${n}회`;
+  }
+
+  function listRowHTML(w, yb) {
     const priceTxt = w.paid == null ? `${fmt(w.price)} <small style="color:var(--faint)">참고</small>` : fmt(w.paid);
     return `<tr data-no="${w.no}">
           <td class="c-no">${w.no}</td>
@@ -883,12 +928,12 @@
           <td class="c-num">${priceTxt}</td>
           <td class="c-num"><span class="score-badge">${w.myscore != null ? w.myscore.toFixed(1) : '—'}<small>/5</small></span></td>
           <td class="c-num"><span class="score-badge viv">${w.vivino != null ? w.vivino.toFixed(1) : '—'}</span></td>
-          <td class="c-num">${w.times}회</td>
+          <td class="c-num c-times">${timesCellHTML(w, yb)}</td>
           <td class="c-review">${esc(w.review)}</td>
         </tr>`;
   }
 
-  function listCardHTML(w) {
+  function listCardHTML(w, yb) {
     const priceTxt = w.paid == null ? `참고가 ${fmt(w.price)}만원` : `${fmt(w.paid)}만원`;
     return `<article class="wcard" data-no="${w.no}">
           <div class="cimg">${bottleThumb(w)}</div>
@@ -905,44 +950,50 @@
               <span class="cs-viv">비비노 <b>${w.vivino != null ? w.vivino.toFixed(1) : '—'}</b></span>
             </div>
             <p class="crev">${esc(w.review)}</p>
-            <div class="cmeta"><span>${esc(w.region)}</span><span>${esc(w.vintage)}</span><span>${priceTxt}</span><span>시음 ${w.times}회</span></div>
+            <div class="cmeta"><span>${esc(w.region)}</span><span>${esc(w.vintage)}</span><span>${priceTxt}</span><span>${timesCardHTML(w, yb)}</span></div>
           </div>
         </article>`;
   }
 
-  // books/index.html 의 .yearblock + .yearhead 와 같은 연도별 섹션 헤더
-  function yearHeadHTML(y, n) {
-    return `<div class="yearhead"><h2>${esc(y || '연도 미상')}</h2><span class="cnt">${n}종</span><span class="ln"></span></div>`;
+  // books/index.html 의 .yearblock + .yearhead 와 같은 연도별 섹션 헤더 — 그 해 종수·병수
+  function yearHeadHTML(y, n, bottles) {
+    const cnt = bottles == null ? `${n}종` : `${n}종 · ${bottles}병`;
+    return `<div class="yearhead"><h2>${esc(y || '연도 미상')}</h2><span class="cnt">${cnt}</span><span class="ln"></span></div>`;
   }
 
   function renderList() {
     const list = WINES.filter(w => matches(w, false));
     const count = $('#listCount');
-    count.innerHTML = `<b>${list.length}</b> / ${META.n}종 · 최근 시음시기 순`;
-    // 시음 연도별 묶음(최신 연도부터). 시음시기가 없는 행은 맨 아래 '연도 미상' 묶음으로
-    const groups = new Map();
+    count.innerHTML = `<b>${list.length}</b> / ${META.n}종 · 시음 연도별 묶음`;
+    // 시음 연도별 묶음(최신 연도부터). 여러 해에 마신 와인은 그 모든 해의 블록에 들어간다.
+    // 연도 필터가 켜졌을 때는 선택된 연도의 블록 하나만 보인다. 연도가 없는 행은 맨 아래 '연도 미상' 묶음으로.
+    const groups = new Map();   // year -> [{ w, yb }]  (yb = 그 해에 마신 병수)
     list.forEach(w => {
-      const y = yearOf(w);
-      if (!groups.has(y)) groups.set(y, []);
-      groups.get(y).push(w);
+      let ys = state.year ? [state.year] : yearsOf(w);
+      if (!ys.length) ys = [''];
+      ys.forEach(y => {
+        if (!groups.has(y)) groups.set(y, []);
+        groups.get(y).push({ w, yb: y ? yearBottles(w, y) : w.times });
+      });
     });
     const years = Array.from(groups.keys()).sort((a, b) => (b || '').localeCompare(a || ''));
     const blockHTML = (y, inner) => {
       const items = groups.get(y);
-      const label = `${y || '연도 미상'} · ${items.length}종`;
-      return `<div class="yearblock" data-year="${esc(y)}" aria-label="${esc(label)}">` + yearHeadHTML(y, items.length) + inner + `</div>`;
+      const bottles = y ? items.reduce((s, it) => s + it.yb, 0) : null;
+      const label = `${y || '연도 미상'} · ${items.length}종` + (bottles == null ? '' : ` · ${bottles}병`);
+      return `<div class="yearblock" data-year="${esc(y)}" aria-label="${esc(label)}">` + yearHeadHTML(y, items.length, bottles) + inner + `</div>`;
     };
     if (state.listMode === 'table') {
       $('#tblwrap').hidden = false;
       $('#cards').hidden = true;
       $('#tblwrap').innerHTML = years.map(y =>
-        blockHTML(y, `<div class="tblwrap"><table class="wtable">${LIST_HEAD}<tbody>${groups.get(y).map(listRowHTML).join('')}</tbody></table></div>`)
+        blockHTML(y, `<div class="tblwrap"><table class="wtable">${LIST_HEAD}<tbody>${groups.get(y).map(it => listRowHTML(it.w, it.yb)).join('')}</tbody></table></div>`)
       ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`;
     } else {
       $('#tblwrap').hidden = true;
       $('#cards').hidden = false;
       $('#cards').innerHTML = years.map(y =>
-        blockHTML(y, `<div class="cards">${groups.get(y).map(listCardHTML).join('')}</div>`)
+        blockHTML(y, `<div class="cards">${groups.get(y).map(it => listCardHTML(it.w, it.yb)).join('')}</div>`)
       ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`;
     }
   }
@@ -1393,7 +1444,7 @@
 
   // 시안 검수용: 콘솔에서 상태 조작 가능
   window.__winePreview = {
-    state, openModal, closeModal, years: YEARS, yearOf,
+    state, openModal, closeModal, years: YEARS, yearOf, yearsOf, yearBottles, yearHas,
     diag() { return lastLayout && Object.assign({}, lastLayout); },
     view() { return { k: view.k, vx: view.vx, vy: view.vy }; },
     busy() { return !!anim || !!resolveTimer; },
