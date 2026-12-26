@@ -104,7 +104,12 @@ h1{ margin:9px 0 4px; font-size:27px; letter-spacing:-0.035em; line-height:1.2; 
 }
 .stats .statsum b{ color:var(--text); font-weight:600; }
 .highlights{ margin-top:6px; font-size:12px; color:var(--muted); line-height:1.4; }
-.highlights .hlsum{ display:block; white-space:nowrap; letter-spacing:-.01em; }
+/* 2026-12-27: #stats 의 .statsum 과 같은 둥근 칩 테두리 하나로 하이라이트 전체를 감싼다 */
+.highlights .hlsum{
+  display:inline-block; max-width:100%; white-space:nowrap; letter-spacing:-.01em;
+  border:1px solid var(--line); border-radius:999px; padding:4px 10px;
+  background:rgba(255,255,255,.02); vertical-align:top;
+}
 .hlsum .hk{ color:var(--faint); }
 .hlsum b{ color:var(--text); font-weight:600; letter-spacing:-.01em; }
 .hlsum .hv{ color:var(--muted); }
@@ -500,8 +505,8 @@ footer.foot b{ color:var(--muted); font-weight:500; }
   .stats{ gap:6px; margin-top:8px; }
   .stat{ display:none; }
   .stats .statsum{ display:inline-block; font-size:12px; padding:5px 10px; }
-  .highlights{ margin-top:6px; font-size:11px; }
-  .highlights .hlsum{ letter-spacing:-.02em; }
+  .highlights{ margin-top:6px; font-size:10.5px; }
+  .highlights .hlsum{ letter-spacing:-.02em; padding:4px 10px; }
   .toolbar{ gap:6px; padding:2px 0 6px; }
   .seg button{ padding:7px 10px; font-size:12.5px; }
   .seg .long{ display:none; }
@@ -553,6 +558,10 @@ footer.foot b{ color:var(--muted); font-weight:500; }
 }
 @media (min-width:721px){
   .seg .short{ display:none; }
+}
+/* 아주 좁은 폰(≤340px)에서도 하이라이트 칩이 한 줄을 넘치지 않도록 */
+@media (max-width:340px){
+  .highlights .hlsum{ font-size:9.5px; padding:4px 8px; }
 }
 
 /* 검색엔진용 정적 목록 — 화면에 그리지 않고 레이아웃·스크롤에 영향 없음 (books/index.html 과 동일) */

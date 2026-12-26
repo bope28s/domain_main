@@ -155,7 +155,7 @@
     setText($('#gemN'), (META.gems || []).length);
     const H = META.highlights;
     if (H && H.most && H.best && H.grape) {
-      // 2026-12-27 사용자 확정: 칩 테두리 없이 가운데 점(·)으로 이은 한 줄 요약,
+      // 2026-12-27 사용자 확정: #stats 의 .statsum 과 같은 둥근 칩 테두리 하나 안에 가운데 점(·)으로 이은 한 줄 요약,
       // 최애 품종은 괄호 안에 종수·병수(해당 품종 와인들의 시음 횟수 합)를 함께 표기.
       const gq = H.grape.bottles != null ? `${H.grape.count}종·${H.grape.bottles}병` : `${H.grape.count}종`;
       const sep = `<span class="hsep" aria-hidden="true"> · </span>`;
