@@ -26,7 +26,7 @@
   const state = {
     view: 'map', tab: 'grape',
     style: '전체', country: '전체', q: '', quick: false, gem: false, chip: null,
-    listMode: 'table', modalNo: null,
+    year: null, listMode: 'table', modalNo: null,
   };
 
   /* ---------------- 확대·이동 (view) ----------------
@@ -43,6 +43,19 @@
   // 숨은 보석: 내 점수 > 비비노 평점 (2026-12-26 확정 필터)
   const isGem = w => w.vivino != null && w.myscore != null && w.myscore > w.vivino;
 
+  // 시음 연도: 최근 시음시기(YYYY-MM)의 연도. 없으면 시음시기 목록의 마지막 값에서 뽑고, 그것도 없으면 ''(연도 미상)
+  function yearOf(w) {
+    const list = Array.isArray(w.dates_list) ? w.dates_list : [];
+    const s = String(w.recent || list[list.length - 1] || '');
+    const m = /^(\d{4})/.exec(s);
+    return m ? m[1] : '';
+  }
+  const YEARS = (() => {
+    const c = {};
+    WINES.forEach(w => { const y = yearOf(w); if (y) c[y] = (c[y] || 0) + 1; });
+    return Object.keys(c).sort((a, b) => b.localeCompare(a)).map(y => ({ year: y, n: c[y] }));
+  })();
+
   const fmt = n => {
     if (n == null) return '';
     return (Math.round(n * 100) / 100).toString();
@@ -58,6 +71,7 @@
   function matches(w, includeChip) {
     if (state.style !== '전체' && w.main_style !== state.style) return false;
     if (state.country !== '전체' && w.country !== state.country) return false;
+    if (state.year && yearOf(w) !== state.year) return false;
     if (state.quick && !((w.myscore || 0) >= 4.0)) return false;
     if (state.gem && !isGem(w)) return false;
     if (state.q) {
@@ -114,12 +128,20 @@
       const label = c === '전체' ? '국가 전체' : c;
       return `<button class="pill${state.country === c ? ' on' : ''}" data-country="${c}">${label} <span class="n">${n}</span></button>`;
     }).join('');
+
+    const yp = $('#yearPills');
+    if (yp) {
+      yp.innerHTML = `<span class="pilllabel" aria-hidden="true">시음 연도</span>` + YEARS.map(y =>
+        `<button class="pill ypill${state.year === y.year ? ' on' : ''}" data-year="${y.year}" aria-pressed="${state.year === y.year}" title="${y.year}년에 시음한 와인만 보기">${y.year} <span class="n">${y.n}종</span></button>`
+      ).join('');
+    }
   }
 
   function updateFilterBadge() {
     let n = 0;
     if (state.style !== '전체') n++;
     if (state.country !== '전체') n++;
+    if (state.year) n++;
     if (state.quick) n++;
     if (state.gem) n++;
     const b = $('#fcount');
@@ -449,7 +471,29 @@
   /* ---------------- 지도 렌더 ---------------- */
   let lastLayout = null;
 
+  // 상단 헤더·통계·탭·필터 아래 남은 실제 뷰포트 높이에 맞춰 지도 높이를 맞춘다
+  // (지도 아래 클러스터 칩 바·범례 안내까지 스크롤 없이 한 화면에 들어오게 — books/index.html 의 fitMapHeight 와 같은 방식).
+  // 창이 낮거나 폭이 좁을수록 상단이 여러 줄로 늘어나므로 매 렌더 전에 다시 잰다.
+  function fitMapHeight() {
+    const wrap = $('#mapwrap');
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const docTop = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+    const bar = $('#clusterBar'), hint = $('#hintLine');
+    let reserve = 8;
+    if (bar) reserve += bar.offsetHeight + 6;
+    if (hint && getComputedStyle(hint).display !== 'none') reserve += hint.offsetHeight;
+    const narrow = (window.innerWidth || 0) <= 720;
+    const maxH = narrow ? 640 : 660;
+    const minH = narrow ? 280 : 340;
+    const avail = Math.round((window.innerHeight || 0) - docTop - reserve);
+    const h = Math.max(minH, Math.min(avail, maxH));
+    wrap.style.minHeight = '0';
+    wrap.style.height = h + 'px';
+  }
+
   function renderMap() {
+    fitMapHeight();
     const wrap = $('#mapwrap');
     const W = Math.max(280, Math.round(wrap.clientWidth));
     const H = Math.max(280, Math.round(wrap.clientHeight));
@@ -717,7 +761,7 @@
     const visibleMatched = inViewMatched.length;
     // 모바일 1× 전체 보기는 대표(featured) 12종만. 확대하면 보이는 와인 모두, 또는 숨은 보석·칩 필터처럼
     // 좁혀진 묶음(≤13종)이면 1× 에서도 이름을 전부 붙인다.
-    const narrowFilter = !!(state.quick || state.gem || state.chip);
+    const narrowFilter = !!(state.quick || state.gem || state.chip || state.year);
     const showAll = compact ? (k >= ZOOM_LABELS_MIN_K || (narrowFilter && visibleMatched <= 16)) : true;
     inViewMatched.forEach(w => {
       if (!(showAll || w.featured)) return;
@@ -822,18 +866,15 @@
     return `<svg viewBox="0 0 24 44" width="18" height="34" aria-hidden="true"><path d="M10 2h4v9c0 2 1.6 3 3 4.6 1.2 1.4 2 3 2 5V39c0 2-1.4 3-3.4 3H8.4C6.4 42 5 41 5 39V20.6c0-2 .8-3.6 2-5C8.4 14 10 13 10 11V2z" fill="${c}" opacity=".85"/><rect x="8" y="24" width="8" height="10" rx="1.5" fill="#fff" opacity=".85"/></svg>`;
   }
 
-  function renderList() {
-    const list = WINES.filter(w => matches(w, false));
-    const count = $('#listCount');
-    count.innerHTML = `<b>${list.length}</b> / ${META.n}종 · 최근 시음시기 순`;
-    if (state.listMode === 'table') {
-      $('#tblwrap').hidden = false;
-      $('#cards').hidden = true;
-      const table = $('#wtable');
-      const rows = list.map(w => {
-        const vd = w.vivino_data;
-        const priceTxt = w.paid == null ? `${fmt(w.price)} <small style="color:var(--faint)">참고</small>` : fmt(w.paid);
-        return `<tr data-no="${w.no}">
+  const LIST_HEAD = `<colgroup><col class="col-no"><col class="col-wine"><col class="col-style"><col class="col-region"><col class="col-vin"><col class="col-price"><col class="col-my"><col class="col-viv"><col class="col-times"><col class="col-rev"></colgroup><thead><tr>
+          <th style="text-align:right">#</th><th>와인</th><th>스타일</th><th>국가 · 산지</th><th>빈티지</th>
+          <th style="text-align:center">구매가(만원)</th><th style="text-align:center">내 평점</th><th style="text-align:center">비비노</th>
+          <th style="text-align:center">시음</th><th>내 한 줄 시음평</th>
+        </tr></thead>`;
+
+  function listRowHTML(w) {
+    const priceTxt = w.paid == null ? `${fmt(w.price)} <small style="color:var(--faint)">참고</small>` : fmt(w.paid);
+    return `<tr data-no="${w.no}">
           <td class="c-no">${w.no}</td>
           <td><div class="c-wine"><span class="thumb">${bottleThumb(w)}</span><span class="wtxt"><span class="wname">${esc(w.ko)}</span><span class="wsub">${esc(w.producer)}</span></span></div></td>
           <td class="c-style"><span class="badge ${STYLE_CLASS[w.main_style]}"><i class="bdot"></i>${esc(w.main_style)}</span></td>
@@ -845,18 +886,11 @@
           <td class="c-num">${w.times}회</td>
           <td class="c-review">${esc(w.review)}</td>
         </tr>`;
-      }).join('');
-      table.innerHTML = `<colgroup><col class="col-no"><col class="col-wine"><col class="col-style"><col class="col-region"><col class="col-vin"><col class="col-price"><col class="col-my"><col class="col-viv"><col class="col-times"><col class="col-rev"></colgroup><thead><tr>
-          <th style="text-align:right">#</th><th>와인</th><th>스타일</th><th>국가 · 산지</th><th>빈티지</th>
-          <th style="text-align:center">구매가(만원)</th><th style="text-align:center">내 평점</th><th style="text-align:center">비비노</th>
-          <th style="text-align:center">시음</th><th>내 한 줄 시음평</th>
-        </tr></thead><tbody>${rows || `<tr class="empty"><td colspan="10">조건에 맞는 와인이 없습니다.</td></tr>`}</tbody>`;
-    } else {
-      $('#tblwrap').hidden = true;
-      $('#cards').hidden = false;
-      $('#cards').innerHTML = list.map(w => {
-        const priceTxt = w.paid == null ? `참고가 ${fmt(w.price)}만원` : `${fmt(w.paid)}만원`;
-        return `<article class="wcard" data-no="${w.no}">
+  }
+
+  function listCardHTML(w) {
+    const priceTxt = w.paid == null ? `참고가 ${fmt(w.price)}만원` : `${fmt(w.paid)}만원`;
+    return `<article class="wcard" data-no="${w.no}">
           <div class="cimg">${bottleThumb(w)}</div>
           <div class="cbody">
             <div class="ctitle">${esc(w.ko)}</div>
@@ -874,7 +908,42 @@
             <div class="cmeta"><span>${esc(w.region)}</span><span>${esc(w.vintage)}</span><span>${priceTxt}</span><span>시음 ${w.times}회</span></div>
           </div>
         </article>`;
-      }).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`;
+  }
+
+  // books/index.html 의 .yearblock + .yearhead 와 같은 연도별 섹션 헤더
+  function yearHeadHTML(y, n) {
+    return `<div class="yearhead"><h2>${esc(y || '연도 미상')}</h2><span class="cnt">${n}종</span><span class="ln"></span></div>`;
+  }
+
+  function renderList() {
+    const list = WINES.filter(w => matches(w, false));
+    const count = $('#listCount');
+    count.innerHTML = `<b>${list.length}</b> / ${META.n}종 · 최근 시음시기 순`;
+    // 시음 연도별 묶음(최신 연도부터). 시음시기가 없는 행은 맨 아래 '연도 미상' 묶음으로
+    const groups = new Map();
+    list.forEach(w => {
+      const y = yearOf(w);
+      if (!groups.has(y)) groups.set(y, []);
+      groups.get(y).push(w);
+    });
+    const years = Array.from(groups.keys()).sort((a, b) => (b || '').localeCompare(a || ''));
+    const blockHTML = (y, inner) => {
+      const items = groups.get(y);
+      const label = `${y || '연도 미상'} · ${items.length}종`;
+      return `<div class="yearblock" data-year="${esc(y)}" aria-label="${esc(label)}">` + yearHeadHTML(y, items.length) + inner + `</div>`;
+    };
+    if (state.listMode === 'table') {
+      $('#tblwrap').hidden = false;
+      $('#cards').hidden = true;
+      $('#tblwrap').innerHTML = years.map(y =>
+        blockHTML(y, `<div class="tblwrap"><table class="wtable">${LIST_HEAD}<tbody>${groups.get(y).map(listRowHTML).join('')}</tbody></table></div>`)
+      ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`;
+    } else {
+      $('#tblwrap').hidden = true;
+      $('#cards').hidden = false;
+      $('#cards').innerHTML = years.map(y =>
+        blockHTML(y, `<div class="cards">${groups.get(y).map(listCardHTML).join('')}</div>`)
+      ).join('') || `<div class="empty">조건에 맞는 와인이 없습니다.</div>`;
     }
   }
 
@@ -992,9 +1061,15 @@
     </div>`;
   }
 
-  function openModal(no) {
+  /* ---------------- 모달 ----------------
+     상세 모달과 히스토리
+     - 모달을 열면 history.pushState({ wineModal: no }) 로 한 단계 쌓는다.
+     - 브라우저 뒤로가기(popstate)는 페이지를 떠나지 않고 모달만 닫아 직전 와인셀러 화면(탭·필터·줌 유지)으로 돌아온다.
+     - 모달 안 '비슷한 와인'으로 다른 와인을 열면 replaceState 로 같은 히스토리 항목만 바꾼다.
+     - X·배경 클릭·Esc 로 닫을 때도 history.back() 으로 항목을 정리해 중복 히스토리를 남기지 않는다. */
+  function showModalUI(no) {
     const w = byNo.get(no);
-    if (!w) return;
+    if (!w) return false;
     state.modalNo = no;
     $('#modalBody').innerHTML = modalHTML(w);
     const modal = $('#modal');
@@ -1003,13 +1078,38 @@
     const sheet = $('.sheet', modal);
     if (sheet) sheet.scrollTop = 0;
     $$('.msim button', modal).forEach(b => b.addEventListener('click', () => openModal(Number(b.dataset.sim))));
+    return true;
   }
 
-  function closeModal() {
+  function hideModalUI() {
+    if (state.modalNo == null && $('#modal').hidden) return;
     state.modalNo = null;
     $('#modal').hidden = true;
     document.body.style.overflow = '';
   }
+
+  function openModal(no) {
+    const wasOpen = state.modalNo != null;
+    if (!showModalUI(no)) return;
+    if (wasOpen) {
+      if (history.state && history.state.wineModal != null) history.replaceState(Object.assign({}, history.state, { wineModal: no }), '');
+    } else {
+      history.pushState({ wineModal: no }, '');
+    }
+  }
+
+  function closeModal() {
+    if (state.modalNo == null) return;
+    hideModalUI();
+    // 모달을 열며 쌓은 히스토리 항목이 있으면 되돌린다(popstate — 이미 닫힌 상태라 아무 일 없음)
+    if (history.state && history.state.wineModal != null) history.back();
+  }
+
+  window.addEventListener('popstate', e => {
+    const st = e.state;
+    if (st && st.wineModal != null) showModalUI(Number(st.wineModal));
+    else hideModalUI();
+  });
 
   /* ---------------- 상태 전환 ---------------- */
   function syncView() {
@@ -1092,11 +1192,12 @@
     $('#clr').addEventListener('click', () => {
       q.value = ''; state.q = ''; $('#clr').style.display = 'none'; rerenderVisible(); q.focus();
     });
-    // 필터 토글 (모바일)
+    // 필터 토글 (모바일) — 연도 칩까지 펼쳐지면 지도 높이를 다시 맞춘다
     $('#filterToggle').addEventListener('click', () => {
       const open = $('#filterPanel').classList.toggle('open');
       $('#filterToggle').classList.toggle('open', open);
       $('#filterToggle').setAttribute('aria-expanded', String(open));
+      if (state.view === 'map') renderMap();
     });
     // 스타일·국가 pill (동적)
     $('#stylePills').addEventListener('click', e => {
@@ -1110,6 +1211,14 @@
       const b = e.target.closest('button[data-country]');
       if (!b) return;
       state.country = b.dataset.country;
+      renderPills();
+      rerenderVisible();
+    });
+    // 시음 연도 칩 (누르면 그 연도만, 다시 누르면 해제 — books 연도 필터와 같은 토글)
+    $('#yearPills').addEventListener('click', e => {
+      const b = e.target.closest('button[data-year]');
+      if (!b) return;
+      state.year = (state.year === b.dataset.year) ? null : b.dataset.year;
       renderPills();
       rerenderVisible();
     });
@@ -1132,8 +1241,8 @@
       if (!g || g.classList.contains('dim')) return;
       openModal(Number(g.dataset.no));
     });
-    // 목록 클릭
-    $('#wtable').addEventListener('click', e => {
+    // 목록 클릭(연도별 섹션 안의 테이블·카드 모두 — 위임이라 블록이 다시 그려져도 유지)
+    $('#tblwrap').addEventListener('click', e => {
       const tr = e.target.closest('tr[data-no]');
       if (tr) openModal(Number(tr.dataset.no));
     });
@@ -1284,7 +1393,7 @@
 
   // 시안 검수용: 콘솔에서 상태 조작 가능
   window.__winePreview = {
-    state, openModal, closeModal,
+    state, openModal, closeModal, years: YEARS, yearOf,
     diag() { return lastLayout && Object.assign({}, lastLayout); },
     view() { return { k: view.k, vx: view.vx, vy: view.vy }; },
     busy() { return !!anim || !!resolveTimer; },
@@ -1302,6 +1411,7 @@
       state.chip = opts.chip || null;
       if (opts.style !== undefined) state.style = opts.style;
       if (opts.country !== undefined) state.country = opts.country;
+      if (opts.year !== undefined) state.year = opts.year || null;
       if (opts.quick !== undefined) {
         state.quick = !!opts.quick;
         $('#quickPick').classList.toggle('on', state.quick);

@@ -1,18 +1,18 @@
 {
  "meta": {
-  "n": 71,
-  "bottles": 93,
-  "my_avg": 3.55,
-  "viv_avg": 3.89,
-  "viv_n": 65,
+  "n": 72,
+  "bottles": 94,
+  "my_avg": 3.56,
+  "viv_avg": 3.9,
+  "viv_n": 66,
   "styles": {
+   "화이트": 32,
    "레드": 37,
-   "화이트": 31,
    "스파클링": 2,
    "로제": 1
   },
   "countries": {
-   "뉴질랜드": 21,
+   "뉴질랜드": 22,
    "프랑스": 16,
    "이탈리아": 10,
    "호주": 7,
@@ -25,78 +25,78 @@
    "몰도바": 1
   },
   "featured": [
-   2,
-   8,
-   22,
-   23,
+   3,
    9,
-   14,
-   53,
-   56,
-   61,
-   1,
-   47,
-   16
+   23,
+   24,
+   10,
+   15,
+   54,
+   57,
+   62,
+   2,
+   48,
+   17
   ],
   "enough": [
-   1,
    2,
-   8,
+   3,
    9,
-   14,
+   10,
    15,
    16,
-   21,
-   22,
-   23,
-   47,
-   53,
-   56,
-   58,
-   60,
-   61
-  ],
-  "value": [
-   2,
-   15,
-   53,
-   58,
-   60
-  ],
-  "gems": [
-   1,
-   2,
-   8,
-   9,
-   14,
-   15,
-   16,
+   17,
    22,
    23,
    24,
-   47,
-   53,
-   58
+   48,
+   54,
+   57,
+   59,
+   61,
+   62
   ],
-  "avg_paid": 2.45,
+  "value": [
+   3,
+   16,
+   54,
+   59,
+   61
+  ],
+  "gems": [
+   2,
+   3,
+   9,
+   10,
+   15,
+   16,
+   17,
+   23,
+   24,
+   25,
+   48,
+   54,
+   59
+  ],
+  "avg_paid": 2.46,
   "date_first": "2024-04",
   "date_last": "2026-12",
   "year_first": "2024",
   "year_last": "2026",
   "highlights": {
    "most": {
-    "no": 2,
+    "no": 3,
     "name": "타카 쇼블",
     "times": 6
    },
    "best": {
-    "no": 8,
+    "no": 9,
     "name": "도멘 파케",
     "score": 4.8
    },
    "grape": {
     "name": "소비뇽 블랑",
-    "count": 20
+    "count": 21
    }
   }
  },
@@ -109,23 +109,23 @@
    "fruit": 4,
    "color": "#d9a35a",
    "nos": [
-    2,
-    6,
+    3,
     7,
-    15,
-    17,
+    8,
+    16,
     18,
-    26,
-    32,
-    38,
-    45,
+    19,
+    27,
+    33,
+    39,
     46,
-    50,
-    55,
-    59,
-    66,
+    47,
+    51,
+    56,
+    60,
     67,
-    69
+    68,
+    70
    ],
    "n": 17
   },
@@ -137,12 +137,12 @@
    "fruit": 3,
    "color": "#6fbb7d",
    "nos": [
-    3,
-    27,
-    43,
-    51,
-    63,
-    70
+    4,
+    28,
+    44,
+    52,
+    64,
+    71
    ],
    "n": 6
   },
@@ -154,25 +154,26 @@
    "fruit": 3.5,
    "color": "#8b95ff",
    "nos": [
-    5,
-    16,
-    20,
-    25,
-    28,
-    31,
-    35,
-    40,
-    42,
-    44,
-    47,
-    52,
+    1,
+    6,
+    17,
+    21,
+    26,
+    29,
+    32,
+    36,
+    41,
+    43,
+    45,
+    48,
     53,
-    58,
-    60,
-    68,
-    71
+    54,
+    59,
+    61,
+    69,
+    72
    ],
-   "n": 17
+   "n": 18
   },
   {
    "id": "c4",
@@ -182,24 +183,24 @@
    "fruit": 3.5,
    "color": "#ef7c9f",
    "nos": [
-    1,
-    8,
-    10,
+    2,
+    9,
     11,
     12,
-    14,
-    19,
-    24,
-    33,
-    36,
+    13,
+    15,
+    20,
+    25,
+    34,
     37,
-    39,
-    41,
-    49,
-    54,
-    57,
-    62,
-    64
+    38,
+    40,
+    42,
+    50,
+    55,
+    58,
+    63,
+    65
    ],
    "n": 18
   },
@@ -211,19 +212,19 @@
    "fruit": 4.6,
    "color": "#c4455f",
    "nos": [
-    4,
-    9,
-    13,
-    21,
+    5,
+    10,
+    14,
     22,
     23,
-    29,
+    24,
     30,
-    34,
-    48,
-    56,
-    61,
-    65
+    31,
+    35,
+    49,
+    57,
+    62,
+    66
    ],
    "n": 13
   }
@@ -231,6 +232,74 @@
  "wines": [
   {
    "no": 1,
+   "orig": [
+    81
+   ],
+   "merged": false,
+   "recent_full": "2026-12-27",
+   "recent": "2026-12",
+   "times": 1,
+   "dates_full": [
+    "2026-12-27"
+   ],
+   "dates": "2026-12",
+   "dates_list": [
+    "2026-12"
+   ],
+   "ko": "크래기 레인지 테 무나 소비뇽 블랑 2025",
+   "en": "Craggy Range Te Muna Sauvignon Blanc 2025",
+   "vintage": "2025",
+   "producer": "Craggy Range",
+   "country": "뉴질랜드",
+   "region": "마틴버러 (테 무나)",
+   "style": "화이트",
+   "main_style": "화이트",
+   "grapes": "소비뇽 블랑 100%",
+   "price": 4.4,
+   "paid": 3.3,
+   "vivino": 4.2,
+   "myscore": 3.9,
+   "review": "산도를 잘 잡은 뉴질 쇼블. 상위 레벨의 복합미도 나름 있음",
+   "tb": 2,
+   "fruit": 4,
+   "desc": "패션프루트·라임·부싯돌 미네랄에 허브 향이 겹치고, 살집 있는 질감과 긴 여운으로 가리비·흰살생선·크림 파스타에 잘 어울림.",
+   "files": "20261227_060400.jpg",
+   "nphotos": 1,
+   "basis": "와인포켓 최저 43,900원(데일리샷)·롯데ON 41,000원, 강남와인 44,000원, awine 45,000원 (2026-12 확인)",
+   "wine_id": 86969,
+   "bottle": "https://images.vivino.com/thumbs/EWzlG_TsSsa5W5xCLrJXQQ_pb_x600.png",
+   "vivino_data": {
+    "rating": 4.2,
+    "basis": "vintage",
+    "note": "2025 빈티지 평점 4.2 (607개 평가)",
+    "vname": "Craggy Range / Sauvignon Blanc Te Muna Road Vineyard",
+    "url": "https://www.vivino.com/en/sauvignon-blanc-te-muna-road-vineyard/w/86969",
+    "wine_avg": 4.1,
+    "wine_n": 19667,
+    "v_n": 607,
+    "wine_id": 86969,
+    "vintages": []
+   },
+   "short": "크래기 레인지",
+   "featured": false,
+   "price_used": 3.3,
+   "price_is_ref": false,
+   "bottle_src": "Vivino 공개 페이지",
+   "bottle_file": "assets/bottles/86969.png",
+   "similar": [
+    59,
+    56,
+    46
+   ],
+   "similar_scores": [
+    5.88,
+    5.33,
+    5.28
+   ],
+   "cluster": "c3"
+  },
+  {
+   "no": 2,
    "orig": [
     1
    ],
@@ -279,16 +348,16 @@
     "wine_id": 1108084,
     "vintages": []
    },
-   "short": "지불로 1er",
+   "short": "지불로 사비니",
    "featured": true,
    "price_used": 5.0,
    "price_is_ref": false,
    "bottle_src": "Grands Bourgognes 공개 상품 이미지",
    "bottle_file": "assets/bottles/1108084.png",
    "similar": [
-    16,
-    31,
-    20
+    17,
+    32,
+    21
    ],
    "similar_scores": [
     5.35,
@@ -298,7 +367,7 @@
    "cluster": "c4"
   },
   {
-   "no": 2,
+   "no": 3,
    "orig": [
     2,
     45
@@ -376,9 +445,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/3001081.png",
    "similar": [
-    15,
-    67,
-    32
+    16,
+    68,
+    33
    ],
    "similar_scores": [
     6.45,
@@ -388,7 +457,7 @@
    "cluster": "c1"
   },
   {
-   "no": 3,
+   "no": 4,
    "orig": [
     3
    ],
@@ -446,9 +515,9 @@
    "bottle_src": "WineAlign 공개 상품 이미지",
    "bottle_file": "assets/bottles/1448886.png",
    "similar": [
-    7,
-    67,
-    46
+    8,
+    68,
+    47
    ],
    "similar_scores": [
     5.9,
@@ -458,7 +527,7 @@
    "cluster": "c2"
   },
   {
-   "no": 4,
+   "no": 5,
    "orig": [
     4
    ],
@@ -515,9 +584,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/6168.png",
    "similar": [
-    13,
-    23,
-    21
+    14,
+    24,
+    22
    ],
    "similar_scores": [
     5.94,
@@ -527,7 +596,7 @@
    "cluster": "c5"
   },
   {
-   "no": 5,
+   "no": 6,
    "orig": [
     5
    ],
@@ -583,9 +652,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1298077.png",
    "similar": [
-    28,
-    22,
-    39
+    29,
+    23,
+    40
    ],
    "similar_scores": [
     4.91,
@@ -595,7 +664,7 @@
    "cluster": "c3"
   },
   {
-   "no": 6,
+   "no": 7,
    "orig": [
     6
    ],
@@ -653,9 +722,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/9509614.png",
    "similar": [
-    46,
-    26,
-    32
+    47,
+    27,
+    33
    ],
    "similar_scores": [
     6.75,
@@ -665,7 +734,7 @@
    "cluster": "c1"
   },
   {
-   "no": 7,
+   "no": 8,
    "orig": [
     7,
     66
@@ -735,9 +804,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1227379.png",
    "similar": [
-    67,
-    32,
-    46
+    68,
+    33,
+    47
    ],
    "similar_scores": [
     6.49,
@@ -747,7 +816,7 @@
    "cluster": "c1"
   },
   {
-   "no": 8,
+   "no": 9,
    "orig": [
     8
    ],
@@ -805,9 +874,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/2932277.png",
    "similar": [
-    60,
-    25,
-    43
+    61,
+    26,
+    44
    ],
    "similar_scores": [
     5.02,
@@ -817,7 +886,7 @@
    "cluster": "c4"
   },
   {
-   "no": 9,
+   "no": 10,
    "orig": [
     9,
     31
@@ -880,16 +949,16 @@
      }
     ]
    },
-   "short": "톨라이니 GS",
+   "short": "톨라이니 그란",
    "featured": true,
    "price_used": 4.0,
    "price_is_ref": false,
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/3821513.png",
    "similar": [
-    14,
-    56,
-    39
+    15,
+    57,
+    40
    ],
    "similar_scores": [
     5.32,
@@ -899,7 +968,7 @@
    "cluster": "c5"
   },
   {
-   "no": 10,
+   "no": 11,
    "orig": [
     10
    ],
@@ -955,9 +1024,9 @@
    "bottle_src": null,
    "bottle_file": null,
    "similar": [
-    34,
-    57,
-    36
+    35,
+    58,
+    37
    ],
    "similar_scores": [
     4.92,
@@ -967,7 +1036,7 @@
    "cluster": "c4"
   },
   {
-   "no": 11,
+   "no": 12,
    "orig": [
     11
    ],
@@ -1023,9 +1092,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/13808454.jpg",
    "similar": [
-    24,
-    34,
-    10
+    25,
+    35,
+    11
    ],
    "similar_scores": [
     5.93,
@@ -1035,7 +1104,7 @@
    "cluster": "c4"
   },
   {
-   "no": 12,
+   "no": 13,
    "orig": [
     12
    ],
@@ -1091,9 +1160,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/14103672.jpg",
    "similar": [
-    57,
-    49,
-    5
+    58,
+    50,
+    6
    ],
    "similar_scores": [
     5.24,
@@ -1103,7 +1172,7 @@
    "cluster": "c4"
   },
   {
-   "no": 13,
+   "no": 14,
    "orig": [
     13
    ],
@@ -1159,9 +1228,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/13010017.jpg",
    "similar": [
-    4,
-    21,
-    48
+    5,
+    22,
+    49
    ],
    "similar_scores": [
     5.94,
@@ -1171,7 +1240,7 @@
    "cluster": "c5"
   },
   {
-   "no": 14,
+   "no": 15,
    "orig": [
     14,
     41,
@@ -1248,9 +1317,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/98393.png",
    "similar": [
-    39,
     40,
-    57
+    41,
+    58
    ],
    "similar_scores": [
     7.99,
@@ -1260,7 +1329,7 @@
    "cluster": "c4"
   },
   {
-   "no": 15,
+   "no": 16,
    "orig": [
     15
    ],
@@ -1309,16 +1378,16 @@
     "wine_id": 1165742,
     "vintages": []
    },
-   "short": "세인트 FE",
+   "short": "세인트 패밀리",
    "featured": false,
    "price_used": 2.0,
    "price_is_ref": false,
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1165742.png",
    "similar": [
-    45,
-    69,
-    6
+    46,
+    70,
+    7
    ],
    "similar_scores": [
     6.63,
@@ -1328,7 +1397,7 @@
    "cluster": "c1"
   },
   {
-   "no": 16,
+   "no": 17,
    "orig": [
     16
    ],
@@ -1384,9 +1453,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1637256.png",
    "similar": [
-    31,
-    1,
-    20
+    32,
+    2,
+    21
    ],
    "similar_scores": [
     5.86,
@@ -1396,7 +1465,7 @@
    "cluster": "c3"
   },
   {
-   "no": 17,
+   "no": 18,
    "orig": [
     17
    ],
@@ -1452,9 +1521,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/7187324.png",
    "similar": [
-    18,
-    26,
-    45
+    19,
+    27,
+    46
    ],
    "similar_scores": [
     6.8,
@@ -1464,7 +1533,7 @@
    "cluster": "c1"
   },
   {
-   "no": 18,
+   "no": 19,
    "orig": [
     18
    ],
@@ -1520,9 +1589,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1219066.png",
    "similar": [
-    17,
-    26,
-    45
+    18,
+    27,
+    46
    ],
    "similar_scores": [
     6.8,
@@ -1532,7 +1601,7 @@
    "cluster": "c1"
   },
   {
-   "no": 19,
+   "no": 20,
    "orig": [
     19
    ],
@@ -1588,9 +1657,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1119582.png",
    "similar": [
-    21,
-    48,
-    65
+    22,
+    49,
+    66
    ],
    "similar_scores": [
     5.12,
@@ -1600,7 +1669,7 @@
    "cluster": "c4"
   },
   {
-   "no": 20,
+   "no": 21,
    "orig": [
     20
    ],
@@ -1656,9 +1725,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1207791.png",
    "similar": [
-    31,
-    16,
-    53
+    32,
+    17,
+    54
    ],
    "similar_scores": [
     4.86,
@@ -1668,7 +1737,7 @@
    "cluster": "c3"
   },
   {
-   "no": 21,
+   "no": 22,
    "orig": [
     21
    ],
@@ -1724,9 +1793,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/6169.png",
    "similar": [
-    13,
-    48,
-    65
+    14,
+    49,
+    66
    ],
    "similar_scores": [
     5.67,
@@ -1736,7 +1805,7 @@
    "cluster": "c5"
   },
   {
-   "no": 22,
+   "no": 23,
    "orig": [
     22
    ],
@@ -1792,9 +1861,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/93236.png",
    "similar": [
-    14,
-    57,
-    34
+    15,
+    58,
+    35
    ],
    "similar_scores": [
     6.33,
@@ -1804,7 +1873,7 @@
    "cluster": "c5"
   },
   {
-   "no": 23,
+   "no": 24,
    "orig": [
     23
    ],
@@ -1860,9 +1929,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/950.png",
    "similar": [
-    4,
-    13,
-    21
+    5,
+    14,
+    22
    ],
    "similar_scores": [
     5.9,
@@ -1872,7 +1941,7 @@
    "cluster": "c5"
   },
   {
-   "no": 24,
+   "no": 25,
    "orig": [
     24
    ],
@@ -1928,9 +1997,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/8370823.jpg",
    "similar": [
-    11,
-    34,
-    10
+    12,
+    35,
+    11
    ],
    "similar_scores": [
     5.93,
@@ -1940,7 +2009,7 @@
    "cluster": "c4"
   },
   {
-   "no": 25,
+   "no": 26,
    "orig": [
     25
    ],
@@ -1996,9 +2065,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/6521747.jpg",
    "similar": [
-    60,
-    43,
-    71
+    61,
+    44,
+    72
    ],
    "similar_scores": [
     5.95,
@@ -2008,7 +2077,7 @@
    "cluster": "c3"
   },
   {
-   "no": 26,
+   "no": 27,
    "orig": [
     26
    ],
@@ -2066,9 +2135,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1240182.png",
    "similar": [
-    17,
     18,
-    45
+    19,
+    46
    ],
    "similar_scores": [
     6.76,
@@ -2078,7 +2147,7 @@
    "cluster": "c1"
   },
   {
-   "no": 27,
+   "no": 28,
    "orig": [
     27
    ],
@@ -2134,9 +2203,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/13083842.jpg",
    "similar": [
-    51,
-    44,
-    3
+    52,
+    45,
+    4
    ],
    "similar_scores": [
     6.15,
@@ -2146,7 +2215,7 @@
    "cluster": "c2"
   },
   {
-   "no": 28,
+   "no": 29,
    "orig": [
     28
    ],
@@ -2202,9 +2271,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/5912258.png",
    "similar": [
-    5,
-    33,
-    19
+    6,
+    34,
+    20
    ],
    "similar_scores": [
     4.91,
@@ -2214,7 +2283,7 @@
    "cluster": "c3"
   },
   {
-   "no": 29,
+   "no": 30,
    "orig": [
     29
    ],
@@ -2270,9 +2339,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1169235.png",
    "similar": [
-    33,
-    52,
-    13
+    34,
+    53,
+    14
    ],
    "similar_scores": [
     4.5,
@@ -2282,7 +2351,7 @@
    "cluster": "c5"
   },
   {
-   "no": 30,
+   "no": 31,
    "orig": [
     30
    ],
@@ -2338,9 +2407,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/2459848.png",
    "similar": [
-    56,
-    64,
-    9
+    57,
+    65,
+    10
    ],
    "similar_scores": [
     8.1,
@@ -2350,7 +2419,7 @@
    "cluster": "c5"
   },
   {
-   "no": 31,
+   "no": 32,
    "orig": [
     32
    ],
@@ -2406,9 +2475,9 @@
    "bottle_src": null,
    "bottle_file": null,
    "similar": [
-    16,
-    1,
-    63
+    17,
+    2,
+    64
    ],
    "similar_scores": [
     5.86,
@@ -2418,7 +2487,7 @@
    "cluster": "c3"
   },
   {
-   "no": 32,
+   "no": 33,
    "orig": [
     33
    ],
@@ -2474,9 +2543,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/3901150.png",
    "similar": [
-    46,
-    67,
-    6
+    47,
+    68,
+    7
    ],
    "similar_scores": [
     6.74,
@@ -2486,7 +2555,7 @@
    "cluster": "c1"
   },
   {
-   "no": 33,
+   "no": 34,
    "orig": [
     34
    ],
@@ -2542,9 +2611,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/6266660.png",
    "similar": [
-    52,
-    19,
-    28
+    53,
+    20,
+    29
    ],
    "similar_scores": [
     4.78,
@@ -2554,7 +2623,7 @@
    "cluster": "c4"
   },
   {
-   "no": 34,
+   "no": 35,
    "orig": [
     35
    ],
@@ -2610,9 +2679,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1156237.png",
    "similar": [
-    24,
-    11,
-    10
+    25,
+    12,
+    11
    ],
    "similar_scores": [
     5.38,
@@ -2622,7 +2691,7 @@
    "cluster": "c5"
   },
   {
-   "no": 35,
+   "no": 36,
    "orig": [
     36
    ],
@@ -2678,9 +2747,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/9481428.png",
    "similar": [
-    47,
-    25,
-    68
+    48,
+    26,
+    69
    ],
    "similar_scores": [
     4.14,
@@ -2690,7 +2759,7 @@
    "cluster": "c3"
   },
   {
-   "no": 36,
+   "no": 37,
    "orig": [
     37
    ],
@@ -2748,9 +2817,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/83358.png",
    "similar": [
-    14,
-    57,
-    10
+    15,
+    58,
+    11
    ],
    "similar_scores": [
     4.97,
@@ -2760,7 +2829,7 @@
    "cluster": "c4"
   },
   {
-   "no": 37,
+   "no": 38,
    "orig": [
     38
    ],
@@ -2816,9 +2885,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1157526.png",
    "similar": [
-    40,
-    14,
-    39
+    41,
+    15,
+    40
    ],
    "similar_scores": [
     6.0,
@@ -2828,7 +2897,7 @@
    "cluster": "c4"
   },
   {
-   "no": 38,
+   "no": 39,
    "orig": [
     39
    ],
@@ -2884,9 +2953,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/6864015.png",
    "similar": [
-    67,
-    32,
-    46
+    68,
+    33,
+    47
    ],
    "similar_scores": [
     4.56,
@@ -2896,7 +2965,7 @@
    "cluster": "c1"
   },
   {
-   "no": 39,
+   "no": 40,
    "orig": [
     40
    ],
@@ -2952,9 +3021,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/9915.png",
    "similar": [
-    14,
-    64,
-    37
+    15,
+    65,
+    38
    ],
    "similar_scores": [
     7.99,
@@ -2964,7 +3033,7 @@
    "cluster": "c4"
   },
   {
-   "no": 40,
+   "no": 41,
    "orig": [
     42
    ],
@@ -3020,9 +3089,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/21006.png",
    "similar": [
-    14,
-    37,
-    39
+    15,
+    38,
+    40
    ],
    "similar_scores": [
     7.06,
@@ -3032,7 +3101,7 @@
    "cluster": "c3"
   },
   {
-   "no": 41,
+   "no": 42,
    "orig": [
     44
    ],
@@ -3088,9 +3157,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/79704.png",
    "similar": [
-    54,
-    68,
-    25
+    55,
+    69,
+    26
    ],
    "similar_scores": [
     6.06,
@@ -3100,7 +3169,7 @@
    "cluster": "c4"
   },
   {
-   "no": 42,
+   "no": 43,
    "orig": [
     46
    ],
@@ -3156,9 +3225,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/4118371.png",
    "similar": [
-    47,
-    44,
-    25
+    48,
+    45,
+    26
    ],
    "similar_scores": [
     3.32,
@@ -3168,7 +3237,7 @@
    "cluster": "c3"
   },
   {
-   "no": 43,
+   "no": 44,
    "orig": [
     47
    ],
@@ -3217,16 +3286,16 @@
     "wine_id": 10782677,
     "vintages": []
    },
-   "short": "로쉐마제 CH",
+   "short": "로쉐마제 샤도",
    "featured": false,
    "price_used": 1.8,
    "price_is_ref": false,
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/10782677.jpg",
    "similar": [
-    25,
-    60,
-    68
+    26,
+    61,
+    69
    ],
    "similar_scores": [
     5.27,
@@ -3236,7 +3305,7 @@
    "cluster": "c2"
   },
   {
-   "no": 44,
+   "no": 45,
    "orig": [
     48
    ],
@@ -3292,9 +3361,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/7414374.jpg",
    "similar": [
-    51,
-    27,
-    3
+    52,
+    28,
+    4
    ],
    "similar_scores": [
     5.37,
@@ -3304,7 +3373,7 @@
    "cluster": "c3"
   },
   {
-   "no": 45,
+   "no": 46,
    "orig": [
     49
    ],
@@ -3360,9 +3429,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/2469416.png",
    "similar": [
-    69,
-    26,
-    17
+    70,
+    27,
+    18
    ],
    "similar_scores": [
     6.8,
@@ -3372,7 +3441,7 @@
    "cluster": "c1"
   },
   {
-   "no": 46,
+   "no": 47,
    "orig": [
     50
    ],
@@ -3429,9 +3498,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1716033.png",
    "similar": [
-    6,
-    32,
-    67
+    7,
+    33,
+    68
    ],
    "similar_scores": [
     6.75,
@@ -3441,7 +3510,7 @@
    "cluster": "c1"
   },
   {
-   "no": 47,
+   "no": 48,
    "orig": [
     51
    ],
@@ -3500,9 +3569,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/6565363.jpg",
    "similar": [
-    35,
-    42,
-    60
+    36,
+    43,
+    61
    ],
    "similar_scores": [
     4.14,
@@ -3512,7 +3581,7 @@
    "cluster": "c3"
   },
   {
-   "no": 48,
+   "no": 49,
    "orig": [
     53
    ],
@@ -3568,9 +3637,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/5020015.png",
    "similar": [
-    65,
-    21,
-    13
+    66,
+    22,
+    14
    ],
    "similar_scores": [
     6.08,
@@ -3580,7 +3649,7 @@
    "cluster": "c5"
   },
   {
-   "no": 49,
+   "no": 50,
    "orig": [
     54
    ],
@@ -3638,9 +3707,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1562820.jpg",
    "similar": [
-    57,
-    12,
-    62
+    58,
+    13,
+    63
    ],
    "similar_scores": [
     6.1,
@@ -3650,7 +3719,7 @@
    "cluster": "c4"
   },
   {
-   "no": 50,
+   "no": 51,
    "orig": [
     55
    ],
@@ -3706,9 +3775,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1118650.png",
    "similar": [
-    6,
-    46,
-    26
+    7,
+    47,
+    27
    ],
    "similar_scores": [
     6.2,
@@ -3718,7 +3787,7 @@
    "cluster": "c1"
   },
   {
-   "no": 51,
+   "no": 52,
    "orig": [
     56
    ],
@@ -3767,16 +3836,16 @@
     "wine_id": null,
     "vintages": []
    },
-   "short": "그랑드 SB",
+   "short": "그랑드 쇼블",
    "featured": false,
    "price_used": 1.8,
    "price_is_ref": false,
    "bottle_src": null,
    "bottle_file": null,
    "similar": [
-    27,
-    44,
-    3
+    28,
+    45,
+    4
    ],
    "similar_scores": [
     6.15,
@@ -3786,7 +3855,7 @@
    "cluster": "c2"
   },
   {
-   "no": 52,
+   "no": 53,
    "orig": [
     57
    ],
@@ -3842,9 +3911,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/2394093.jpg",
    "similar": [
-    33,
-    57,
-    10
+    34,
+    58,
+    11
    ],
    "similar_scores": [
     4.78,
@@ -3854,7 +3923,7 @@
    "cluster": "c3"
   },
   {
-   "no": 53,
+   "no": 54,
    "orig": [
     58
    ],
@@ -3914,9 +3983,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/7006468.png",
    "similar": [
-    31,
-    16,
-    20
+    32,
+    17,
+    21
    ],
    "similar_scores": [
     4.77,
@@ -3926,7 +3995,7 @@
    "cluster": "c3"
   },
   {
-   "no": 54,
+   "no": 55,
    "orig": [
     59
    ],
@@ -3982,9 +4051,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/12293247.png",
    "similar": [
-    41,
-    68,
-    25
+    42,
+    69,
+    26
    ],
    "similar_scores": [
     6.06,
@@ -3994,7 +4063,7 @@
    "cluster": "c4"
   },
   {
-   "no": 55,
+   "no": 56,
    "orig": [
     60
    ],
@@ -4050,9 +4119,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1524463.png",
    "similar": [
-    45,
-    69,
-    17
+    46,
+    70,
+    18
    ],
    "similar_scores": [
     6.16,
@@ -4062,7 +4131,7 @@
    "cluster": "c1"
   },
   {
-   "no": 56,
+   "no": 57,
    "orig": [
     61
    ],
@@ -4118,9 +4187,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/21646.png",
    "similar": [
-    30,
-    64,
-    9
+    31,
+    65,
+    10
    ],
    "similar_scores": [
     8.1,
@@ -4130,7 +4199,7 @@
    "cluster": "c5"
   },
   {
-   "no": 57,
+   "no": 58,
    "orig": [
     62
    ],
@@ -4179,16 +4248,16 @@
     "wine_id": 10970519,
     "vintages": []
    },
-   "short": "그랑드 MC",
+   "short": "그랑드 메를로",
    "featured": false,
    "price_used": 1.8,
    "price_is_ref": false,
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/10970519.png",
    "similar": [
-    14,
-    49,
-    22
+    15,
+    50,
+    23
    ],
    "similar_scores": [
     6.83,
@@ -4198,7 +4267,7 @@
    "cluster": "c4"
   },
   {
-   "no": 58,
+   "no": 59,
    "orig": [
     63
    ],
@@ -4249,26 +4318,26 @@
     "wine_id": 3261379,
     "vintages": []
    },
-   "short": "세인트 PB",
+   "short": "세인트 파이오너",
    "featured": false,
    "price_used": 2.0,
    "price_is_ref": false,
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/3261379.png",
    "similar": [
-    15,
-    45,
-    69
+    1,
+    16,
+    46
    ],
    "similar_scores": [
+    5.88,
     5.5,
-    5.33,
     5.33
    ],
    "cluster": "c3"
   },
   {
-   "no": 59,
+   "no": 60,
    "orig": [
     64
    ],
@@ -4324,9 +4393,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1749179.png",
    "similar": [
-    17,
     18,
-    26
+    19,
+    27
    ],
    "similar_scores": [
     3.86,
@@ -4336,7 +4405,7 @@
    "cluster": "c1"
   },
   {
-   "no": 60,
+   "no": 61,
    "orig": [
     65
    ],
@@ -4392,9 +4461,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/10158387.jpg",
    "similar": [
-    25,
-    43,
-    8
+    26,
+    44,
+    9
    ],
    "similar_scores": [
     5.95,
@@ -4404,7 +4473,7 @@
    "cluster": "c3"
   },
   {
-   "no": 61,
+   "no": 62,
    "orig": [
     67
    ],
@@ -4460,9 +4529,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/2326395.png",
    "similar": [
-    62,
-    49,
-    56
+    63,
+    50,
+    57
    ],
    "similar_scores": [
     3.91,
@@ -4472,7 +4541,7 @@
    "cluster": "c5"
   },
   {
-   "no": 62,
+   "no": 63,
    "orig": [
     68
    ],
@@ -4528,9 +4597,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1135980.png",
    "similar": [
-    49,
-    61,
-    64
+    50,
+    62,
+    65
    ],
    "similar_scores": [
     5.04,
@@ -4540,7 +4609,7 @@
    "cluster": "c4"
   },
   {
-   "no": 63,
+   "no": 64,
    "orig": [
     69
    ],
@@ -4589,16 +4658,16 @@
     "wine_id": 11172851,
     "vintages": []
    },
-   "short": "로쉐마제 PN",
+   "short": "로쉐마제 피노",
    "featured": false,
    "price_used": 1.8,
    "price_is_ref": false,
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/11172851.jpg",
    "similar": [
-    31,
-    16,
-    20
+    32,
+    17,
+    21
    ],
    "similar_scores": [
     5.06,
@@ -4608,7 +4677,7 @@
    "cluster": "c2"
   },
   {
-   "no": 64,
+   "no": 65,
    "orig": [
     70
    ],
@@ -4664,9 +4733,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1377390.png",
    "similar": [
-    56,
-    39,
-    14
+    57,
+    40,
+    15
    ],
    "similar_scores": [
     8.09,
@@ -4676,7 +4745,7 @@
    "cluster": "c4"
   },
   {
-   "no": 65,
+   "no": 66,
    "orig": [
     71
    ],
@@ -4732,9 +4801,9 @@
    "bottle_src": null,
    "bottle_file": null,
    "similar": [
-    48,
-    21,
-    4
+    49,
+    22,
+    5
    ],
    "similar_scores": [
     6.08,
@@ -4744,7 +4813,7 @@
    "cluster": "c5"
   },
   {
-   "no": 66,
+   "no": 67,
    "orig": [
     72
    ],
@@ -4800,9 +4869,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/10051398.jpg",
    "similar": [
-    38,
-    46,
-    32
+    39,
+    47,
+    33
    ],
    "similar_scores": [
     4.33,
@@ -4812,7 +4881,7 @@
    "cluster": "c1"
   },
   {
-   "no": 67,
+   "no": 68,
    "orig": [
     73
    ],
@@ -4868,9 +4937,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/1476234.png",
    "similar": [
-    46,
-    32,
-    6
+    47,
+    33,
+    7
    ],
    "similar_scores": [
     6.71,
@@ -4880,7 +4949,7 @@
    "cluster": "c1"
   },
   {
-   "no": 68,
+   "no": 69,
    "orig": [
     74
    ],
@@ -4936,9 +5005,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/2553203.png",
    "similar": [
-    54,
-    25,
-    60
+    55,
+    26,
+    61
    ],
    "similar_scores": [
     5.0,
@@ -4948,7 +5017,7 @@
    "cluster": "c3"
   },
   {
-   "no": 69,
+   "no": 70,
    "orig": [
     75
    ],
@@ -5004,9 +5073,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/39034.png",
    "similar": [
-    45,
-    26,
-    17
+    46,
+    27,
+    18
    ],
    "similar_scores": [
     6.8,
@@ -5016,7 +5085,7 @@
    "cluster": "c1"
   },
   {
-   "no": 70,
+   "no": 71,
    "orig": [
     76
    ],
@@ -5072,9 +5141,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/8295883.png",
    "similar": [
-    57,
-    14,
-    40
+    58,
+    15,
+    41
    ],
    "similar_scores": [
     2.17,
@@ -5084,7 +5153,7 @@
    "cluster": "c2"
   },
   {
-   "no": 71,
+   "no": 72,
    "orig": [
     77
    ],
@@ -5140,9 +5209,9 @@
    "bottle_src": "Vivino 공개 페이지",
    "bottle_file": "assets/bottles/47194.png",
    "similar": [
-    25,
-    60,
-    68
+    26,
+    61,
+    69
    ],
    "similar_scores": [
     5.03,
