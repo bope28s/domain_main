@@ -31,8 +31,9 @@ print(json.dumps(summ['years'],ensure_ascii=False))
 print(tot,cnt,summ['avg_page'],summ['max_page'],summ['min_page'])
 
 # markdown table
+last_y=max(yt); last_m=max(int(b['period'].split('.')[1]) for b in bs if b['year']==last_y)
 lines=["# 읽은 책 쪽수 집계 (2023~2026)","",
-f"- 총 {cnt}권 / {tot:,}쪽 (2026년은 {date.today().isoformat()} 기준 11월까지 기록)","",
+f"- 총 {cnt}권 / {tot:,}쪽 (2026년은 {date.today().isoformat()} 기준 {last_m}월까지 기록)","",
 "## 연도별","","| 연도 | 권수 | 쪽수 | 권당 평균 |","| --- | ---: | ---: | ---: |"]
 for y in sorted(yt):
     lines.append(f"| {y} | {yt[y][1]} | {yt[y][0]:,} | {yt[y][0]/yt[y][1]:.0f} |")

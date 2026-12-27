@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-13",
+ "generated": "2026-12-27",
  "source": "알라딘 상품 페이지 쪽수 — 읽은 당시 판본 기준(개정·신판은 읽은 시기 판본의 쪽수와 표지로 맞춤)",
- "total_books": 96,
- "total_pages": 34949,
- "resolved": 96,
+ "total_books": 97,
+ "total_pages": 35437,
+ "resolved": 97,
  "unresolved": [],
  "years": {
   "2023": {
@@ -22,9 +22,9 @@
    "avg": 384.5
   },
   "2026": {
-   "pages": 9712,
-   "books": 25,
-   "avg": 388.5
+   "pages": 10200,
+   "books": 26,
+   "avg": 392.3
   }
  },
  "monthly": {
@@ -182,10 +182,14 @@
    "11": {
     "pages": 332,
     "books": 1
+   },
+   "12": {
+    "pages": 488,
+    "books": 1
    }
   }
  },
- "avg_page": 364.1,
+ "avg_page": 365.3,
  "max_page": 1008,
  "min_page": 132
 }
