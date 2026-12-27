@@ -38,6 +38,15 @@ def score(v):
     return f"{v:.1f}" if v is not None else "—"
 
 
+def slug_of(w):
+    """개별 페이지 URL 키 — build_preview_data.py 가 넣은 slug(원본 번호 orig 최솟값)."""
+    if w.get("slug"):
+        return str(w["slug"])
+    if w.get("orig"):
+        return str(min(w["orig"]))
+    return str(w["no"])
+
+
 def build_section(data):
     wines = data["wines"]
     meta = data.get("meta") or {}
@@ -69,7 +78,7 @@ def build_section(data):
         for w in items:
             out.append("          <li>")
             out.append("            <article>")
-            out.append(f"              <h4>{esc(w.get('ko'))}</h4>")
+            out.append(f"              <h4><a href=\"/wines/{esc(slug_of(w))}/\">{esc(w.get('ko'))}</a></h4>")
             if w.get("en"):
                 out.append(f"              <p>영문명: {esc(w['en'])}</p>")
             out.append(

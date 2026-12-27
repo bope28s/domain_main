@@ -48,7 +48,7 @@ def build_section(data):
         for b in items:
             out.append("          <li>")
             out.append("            <article>")
-            out.append(f'              <h4>{esc(b["title"])}</h4>')
+            out.append(f'              <h4><a href="/books/{esc(b["id"])}/">{esc(b["title"])}</a></h4>')
             meta = f'{esc(b["author"])} · {esc(b["year"])}년'
             if b.get("sat"):
                 meta += f' · 만족도 {esc(b["sat"])}'

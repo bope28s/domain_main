@@ -29,6 +29,8 @@
   const toggleCls = (target, cls, force) => { if (target) target.classList.toggle(cls, force); };
 
   const STYLE_CLASS = { '레드': 'st-red', '화이트': 'st-white', '스파클링': 'st-spark', '로제': 'st-rose' };
+  // 개별 정적 페이지 경로 — slug 는 data.json 의 orig 기반 고유키(새 와인 추가 때 no 가 바뀌어도 고정)
+  const pagePath = w => '/wines/' + (w.slug || w.no) + '/';
   const STYLE_COLOR = { '레드': 'var(--c-red)', '화이트': 'var(--c-white)', '스파클링': 'var(--c-spark)', '로제': 'var(--c-rose)' };
   const PRICE_CHIPS = [
     { id: 'value', label: '가성비 추천', color: 'var(--c-good)', test: w => (w.price_used <= 2.5 && (w.myscore || 0) >= 4.0) },
@@ -943,7 +945,7 @@
     const priceTxt = w.paid == null ? `${fmt(w.price)} <small style="color:var(--faint)">참고</small>` : fmt(w.paid);
     return `<tr data-no="${w.no}">
           <td class="c-no">${w.no}</td>
-          <td><div class="c-wine"><span class="thumb">${bottleThumb(w)}</span><span class="wtxt"><span class="wname">${esc(w.ko)}</span><span class="wsub">${esc(w.producer)}</span></span></div></td>
+          <td><div class="c-wine"><span class="thumb">${bottleThumb(w)}</span><span class="wtxt"><span class="wname">${esc(w.ko)}</span><span class="wsub">${esc(w.producer)}</span><a class="wopen" href="${pagePath(w)}" aria-label="${esc(w.ko)} 개별 페이지">개별 페이지 →</a></span></div></td>
           <td class="c-style"><span class="badge ${STYLE_CLASS[w.main_style]}"><i class="bdot"></i>${esc(w.main_style)}</span></td>
           <td class="c-region">${esc(w.country)} · ${esc(w.region)}</td>
           <td class="c-num">${esc(w.vintage)}</td>
@@ -972,7 +974,7 @@
               <span class="cs-viv">비비노 <b>${w.vivino != null ? w.vivino.toFixed(1) : '—'}</b></span>
             </div>
             <p class="crev">${esc(w.review)}</p>
-            <div class="cmeta"><span>${esc(w.region)}</span><span>${esc(w.vintage)}</span><span>${priceTxt}</span><span>${timesCardHTML(w, yb)}</span></div>
+            <div class="cmeta"><span>${esc(w.region)}</span><span>${esc(w.vintage)}</span><span>${priceTxt}</span><span>${timesCardHTML(w, yb)}</span><a class="wopen" href="${pagePath(w)}" aria-label="${esc(w.ko)} 개별 페이지">개별 페이지 →</a></div>
           </div>
         </article>`;
   }
@@ -1082,6 +1084,7 @@
     }).join('');
 
     const vivLink = vd.url ? `<a class="copy" href="${esc(vd.url)}" target="_blank" rel="noopener">Vivino에서 보기 ↗</a>` : '';
+    const pageLink = `<a class="copy openlink" href="${pagePath(w)}">개별 페이지로 열기 →</a>`;
 
     return `
     <div class="mrow">
@@ -1127,6 +1130,7 @@
         <div class="msec"><h3>시음시기 · ${w.times}회</h3><div class="dates">${dates}</div></div>
         <div class="msec"><h3>비슷한 와인</h3><div class="msim">${sims}</div></div>
         <div class="mfoot">
+          ${pageLink}
           ${vivLink}
           <span class="mnote">참고 가격 기준: ${esc(w.basis)}</span>
         </div>
@@ -1327,10 +1331,12 @@
     });
     // 목록 클릭(연도별 섹션 안의 테이블·카드 모두 — 위임이라 블록이 다시 그려져도 유지)
     on($('#tblwrap'), 'click', e => {
+      if (e.target.closest('a')) return;   // 개별 페이지 링크는 그대로 이동
       const tr = e.target.closest('tr[data-no]');
       if (tr) openModal(Number(tr.dataset.no));
     });
     on($('#cards'), 'click', e => {
+      if (e.target.closest('a')) return;   // 개별 페이지 링크는 그대로 이동
       const c = e.target.closest('.wcard[data-no]');
       if (c) openModal(Number(c.dataset.no));
     });

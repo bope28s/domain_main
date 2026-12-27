@@ -116,6 +116,19 @@ python3 tools/build_static_list.py   # index.html 의 static-list 구간만 다�
 
 `sitemap.xml`(사이트 루트)의 `lastmod` 도 함께 고쳐 주면 검색엔진이 갱신 시점을 빨리 알아챕니다.
 
+## 개별 책 페이지(`/books/<id>/`)와 sitemap.xml
+
+책마다 고유 URL(`/books/2026-096/` 등, 책 id 그대로)을 가진 정적 페이지를 `books/<id>/index.html` 에 만듭니다. 각 페이지는 표지·핵심 요약·한 줄 서평(있는 책만)·서지 정보·비슷한 책 3권(내부 링크)·`/books/?book=<id>` 딥링크와 `/books/` 복귀 버튼을 담고, 고유 title/description/canonical/OG/twitter 카드, GA4, SUIT Variable(jsDelivr), JSON-LD(Book + Review + BreadcrumbList)를 포함합니다. 스타일은 `books/page.css` 하나를 공유합니다. 만족도(`추천/좋음/무난/애매`)는 JSON-LD Review 의 ratingValue 5/4/3/2 로만 옮기고 화면에는 글자 그대로 보입니다.
+
+`/books/` 허브의 상세 모달(`개별 페이지로 열기 →`)·목록 행(`개별 페이지 →`)과 `index.html` 의 정적 목록 제목에도 각 책 페이지로 가는 링크가 들어갑니다. `sitemap.xml` 은 `/`·`/books/`·`/wines/` + 책 97 + 와인 72 = 172 URL 로 `tools/build_sitemap.py` 가 만듭니다.
+
+```bash
+work/domain_main/books/tools/build_site.sh   # 정적 목록 → 개별 페이지 97권 → sitemap.xml 한 번에
+# 하나씩: cd books && python3 tools/build_static_list.py && python3 tools/build_pages.py --prune && python3 ../tools/build_sitemap.py
+```
+
+새 책을 넣고 `books.json` 을 다시 만든 뒤 `build_site.sh` 를 돌리면 `/books/` 정적 목록·개별 페이지·`sitemap.xml` 이 함께 갱신됩니다. `build_pages.py --prune` 은 `books.json` 에 없는 옛 책 폴더를 지웁니다.
+
 ## 표지 출처
 
 알라딘 상품 표지(cover200/cover500)와, 해리 포터 영문판처럼 알라딘에 표지가 없던 책은 OpenLibrary 표지를 썼습니다. 표지는 사이트에서 직접 서빙하도록 로컬에 저장했습니다(핫링크 없음).

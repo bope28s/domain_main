@@ -281,6 +281,7 @@
     "wine_id": 86969,
     "vintages": []
    },
+   "slug": "81",
    "short": "크래기 레인지",
    "featured": false,
    "price_used": 3.3,
@@ -349,6 +350,7 @@
     "wine_id": 1108084,
     "vintages": []
    },
+   "slug": "1",
    "short": "지불로 사비니",
    "featured": true,
    "price_used": 5.0,
@@ -439,6 +441,7 @@
      }
     ]
    },
+   "slug": "2",
    "short": "타카",
    "featured": true,
    "price_used": 1.5,
@@ -509,6 +512,7 @@
     "wine_id": 1448886,
     "vintages": []
    },
+   "slug": "3",
    "short": "알파인",
    "featured": false,
    "price_used": 1.0,
@@ -578,6 +582,7 @@
     "wine_id": 6168,
     "vintages": []
    },
+   "slug": "4",
    "short": "투핸즈 엔젤스",
    "featured": false,
    "price_used": 3.3,
@@ -646,6 +651,7 @@
     "wine_id": 1298077,
     "vintages": []
    },
+   "slug": "5",
    "short": "플라네타",
    "featured": false,
    "price_used": 2.5,
@@ -716,6 +722,7 @@
     "wine_id": 9509614,
     "vintages": []
    },
+   "slug": "6",
    "short": "티라키",
    "featured": false,
    "price_used": 2.0,
@@ -798,6 +805,7 @@
      }
     ]
    },
+   "slug": "7",
    "short": "폴트라인",
    "featured": false,
    "price_used": 1.0,
@@ -868,6 +876,7 @@
     "wine_id": 2932277,
     "vintages": []
    },
+   "slug": "8",
    "short": "도멘 파케",
    "featured": true,
    "price_used": 4.0,
@@ -950,6 +959,7 @@
      }
     ]
    },
+   "slug": "9",
    "short": "톨라이니 그란",
    "featured": true,
    "price_used": 4.0,
@@ -1018,6 +1028,7 @@
     "wine_id": null,
     "vintages": []
    },
+   "slug": "10",
    "short": "푼도 산타 아나",
    "featured": false,
    "price_used": 3.0,
@@ -1086,6 +1097,7 @@
     "wine_id": 13808454,
     "vintages": []
    },
+   "slug": "11",
    "short": "샤또 드 G",
    "featured": false,
    "price_used": 3.0,
@@ -1154,6 +1166,7 @@
     "wine_id": 14103672,
     "vintages": []
    },
+   "slug": "12",
    "short": "테르 보르델레즈",
    "featured": false,
    "price_used": 1.5,
@@ -1222,6 +1235,7 @@
     "wine_id": 13010017,
     "vintages": []
    },
+   "slug": "13",
    "short": "투핸즈 킹스",
    "featured": false,
    "price_used": 3.0,
@@ -1311,6 +1325,7 @@
      }
     ]
    },
+   "slug": "14",
    "short": "피치니",
    "featured": true,
    "price_used": 2.8,
@@ -1379,6 +1394,7 @@
     "wine_id": 1165742,
     "vintages": []
    },
+   "slug": "15",
    "short": "세인트 패밀리",
    "featured": false,
    "price_used": 2.0,
@@ -1447,6 +1463,7 @@
     "wine_id": 1637256,
     "vintages": []
    },
+   "slug": "16",
    "short": "뱅상 르구",
    "featured": true,
    "price_used": 4.0,
@@ -1515,6 +1532,7 @@
     "wine_id": 7187324,
     "vintages": []
    },
+   "slug": "17",
    "short": "서던 오션",
    "featured": false,
    "price_used": 2.5,
@@ -1583,6 +1601,7 @@
     "wine_id": 1219066,
     "vintages": []
    },
+   "slug": "18",
    "short": "크라우디드",
    "featured": false,
    "price_used": 2.5,
@@ -1651,6 +1670,7 @@
     "wine_id": 1119582,
     "vintages": []
    },
+   "slug": "19",
    "short": "롱뷰 야카",
    "featured": false,
    "price_used": 4.0,
@@ -1719,6 +1739,7 @@
     "wine_id": 1207791,
     "vintages": []
    },
+   "slug": "20",
    "short": "안드리안",
    "featured": false,
    "price_used": 3.5,
@@ -1787,6 +1808,7 @@
     "wine_id": 6169,
     "vintages": []
    },
+   "slug": "21",
    "short": "투핸즈 날리",
    "featured": false,
    "price_used": 3.3,
@@ -1855,6 +1877,7 @@
     "wine_id": 93236,
     "vintages": []
    },
+   "slug": "22",
    "short": "테 마타",
    "featured": true,
    "price_used": 4.8,
@@ -1923,6 +1946,7 @@
     "wine_id": 950,
     "vintages": []
    },
+   "slug": "23",
    "short": "몰리두커",
    "featured": true,
    "price_used": 3.5,
@@ -1991,6 +2015,7 @@
     "wine_id": 8370823,
     "vintages": []
    },
+   "slug": "24",
    "short": "운두라가",
    "featured": false,
    "price_used": 2.0,
@@ -2059,6 +2084,7 @@
     "wine_id": 6521747,
     "vintages": []
    },
+   "slug": "25",
    "short": "프로토",
    "featured": false,
    "price_used": 2.3,
@@ -2129,6 +2155,7 @@
     "wine_id": 1240182,
     "vintages": []
    },
+   "slug": "26",
    "short": "조지 미셸",
    "featured": false,
    "price_used": 2.3,
@@ -2197,6 +2224,7 @@
     "wine_id": 13083842,
     "vintages": []
    },
+   "slug": "27",
    "short": "썸띵",
    "featured": false,
    "price_used": 2.0,
@@ -2265,6 +2293,7 @@
     "wine_id": 5912258,
     "vintages": []
    },
+   "slug": "28",
    "short": "테라 린다",
    "featured": false,
    "price_used": 2.0,
@@ -2333,6 +2362,7 @@
     "wine_id": 1169235,
     "vintages": []
    },
+   "slug": "29",
    "short": "마츠",
    "featured": false,
    "price_used": 2.5,
@@ -2401,6 +2431,7 @@
     "wine_id": 2459848,
     "vintages": []
    },
+   "slug": "30",
    "short": "산마르자노",
    "featured": false,
    "price_used": 3.8,
@@ -2469,6 +2500,7 @@
     "wine_id": null,
     "vintages": []
    },
+   "slug": "32",
    "short": "바벤코프 루즈",
    "featured": false,
    "price_used": 2.5,
@@ -2537,6 +2569,7 @@
     "wine_id": 3901150,
     "vintages": []
    },
+   "slug": "33",
    "short": "호크스",
    "featured": false,
    "price_used": 1.7,
@@ -2605,6 +2638,7 @@
     "wine_id": 6266660,
     "vintages": []
    },
+   "slug": "34",
    "short": "무초 마스",
    "featured": false,
    "price_used": 1.8,
@@ -2673,6 +2707,7 @@
     "wine_id": 1156237,
     "vintages": []
    },
+   "slug": "35",
    "short": "인도미타",
    "featured": false,
    "price_used": 2.2,
@@ -2741,6 +2776,7 @@
     "wine_id": 9481428,
     "vintages": []
    },
+   "slug": "36",
    "short": "다쉬보쉬",
    "featured": false,
    "price_used": 2.8,
@@ -2811,6 +2847,7 @@
     "wine_id": 83358,
     "vintages": []
    },
+   "slug": "37",
    "short": "루이스",
    "featured": false,
    "price_used": 2.5,
@@ -2879,6 +2916,7 @@
     "wine_id": 1157526,
     "vintages": []
    },
+   "slug": "38",
    "short": "두카",
    "featured": false,
    "price_used": 2.5,
@@ -2947,6 +2985,7 @@
     "wine_id": 6864015,
     "vintages": []
    },
+   "slug": "39",
    "short": "말보로 버블",
    "featured": false,
    "price_used": 1.5,
@@ -3015,6 +3054,7 @@
     "wine_id": 9915,
     "vintages": []
    },
+   "slug": "40",
    "short": "카스텔로",
    "featured": false,
    "price_used": 3.4,
@@ -3083,6 +3123,7 @@
     "wine_id": 21006,
     "vintages": []
    },
+   "slug": "42",
    "short": "프레스코",
    "featured": false,
    "price_used": 2.2,
@@ -3151,6 +3192,7 @@
     "wine_id": 79704,
     "vintages": []
    },
+   "slug": "44",
    "short": "프라이",
    "featured": false,
    "price_used": 2.1,
@@ -3219,6 +3261,7 @@
     "wine_id": 4118371,
     "vintages": []
    },
+   "slug": "46",
    "short": "그랑 C 리슬링",
    "featured": false,
    "price_used": 1.6,
@@ -3287,6 +3330,7 @@
     "wine_id": 10782677,
     "vintages": []
    },
+   "slug": "47",
    "short": "로쉐마제 샤도",
    "featured": false,
    "price_used": 1.8,
@@ -3355,6 +3399,7 @@
     "wine_id": 7414374,
     "vintages": []
    },
+   "slug": "48",
    "short": "샤또 몽페라",
    "featured": false,
    "price_used": 1.6,
@@ -3423,6 +3468,7 @@
     "wine_id": 2469416,
     "vintages": []
    },
+   "slug": "49",
    "short": "라파우라",
    "featured": false,
    "price_used": 2.3,
@@ -3492,6 +3538,7 @@
     "wine_id": 1716033,
     "vintages": []
    },
+   "slug": "50",
    "short": "로슨스",
    "featured": false,
    "price_used": 1.8,
@@ -3563,6 +3610,7 @@
     "wine_id": 6565363,
     "vintages": []
    },
+   "slug": "51",
    "short": "팽소니에르",
    "featured": true,
    "price_used": 3.3,
@@ -3631,6 +3679,7 @@
     "wine_id": 5020015,
     "vintages": []
    },
+   "slug": "53",
    "short": "펜리",
    "featured": false,
    "price_used": 1.9,
@@ -3701,6 +3750,7 @@
     "wine_id": 1562820,
     "vintages": []
    },
+   "slug": "54",
    "short": "레 잘베르",
    "featured": false,
    "price_used": 1.8,
@@ -3769,6 +3819,7 @@
     "wine_id": 1118650,
     "vintages": []
    },
+   "slug": "55",
    "short": "올드코치",
    "featured": false,
    "price_used": 2.0,
@@ -3837,6 +3888,7 @@
     "wine_id": null,
     "vintages": []
    },
+   "slug": "56",
    "short": "그랑드 쇼블",
    "featured": false,
    "price_used": 1.8,
@@ -3905,6 +3957,7 @@
     "wine_id": 2394093,
     "vintages": []
    },
+   "slug": "57",
    "short": "비냐 알칸타",
    "featured": false,
    "price_used": 0.8,
@@ -3977,6 +4030,7 @@
     "wine_id": 7006468,
     "vintages": []
    },
+   "slug": "58",
    "short": "아스코니",
    "featured": true,
    "price_used": 1.5,
@@ -4045,6 +4099,7 @@
     "wine_id": 12293247,
     "vintages": []
    },
+   "slug": "59",
    "short": "파이오니어",
    "featured": false,
    "price_used": 1.7,
@@ -4113,6 +4168,7 @@
     "wine_id": 1524463,
     "vintages": []
    },
+   "slug": "60",
    "short": "투 리버스",
    "featured": false,
    "price_used": 2.5,
@@ -4181,6 +4237,7 @@
     "wine_id": 21646,
     "vintages": []
    },
+   "slug": "61",
    "short": "판티니",
    "featured": true,
    "price_used": 6.0,
@@ -4249,6 +4306,7 @@
     "wine_id": 10970519,
     "vintages": []
    },
+   "slug": "62",
    "short": "그랑드 메를로",
    "featured": false,
    "price_used": 1.8,
@@ -4319,6 +4377,7 @@
     "wine_id": 3261379,
     "vintages": []
    },
+   "slug": "63",
    "short": "세인트 파이오너",
    "featured": false,
    "price_used": 2.0,
@@ -4387,6 +4446,7 @@
     "wine_id": 1749179,
     "vintages": []
    },
+   "slug": "64",
    "short": "미션 레이트",
    "featured": false,
    "price_used": 2.5,
@@ -4455,6 +4515,7 @@
     "wine_id": 10158387,
     "vintages": []
    },
+   "slug": "65",
    "short": "바벤코프 블랑",
    "featured": false,
    "price_used": 2.5,
@@ -4523,6 +4584,7 @@
     "wine_id": 2326395,
     "vintages": []
    },
+   "slug": "67",
    "short": "트라피체",
    "featured": true,
    "price_used": 4.5,
@@ -4591,6 +4653,7 @@
     "wine_id": 1135980,
     "vintages": []
    },
+   "slug": "68",
    "short": "트리벤토",
    "featured": false,
    "price_used": 1.8,
@@ -4659,6 +4722,7 @@
     "wine_id": 11172851,
     "vintages": []
    },
+   "slug": "69",
    "short": "로쉐마제 피노",
    "featured": false,
    "price_used": 1.8,
@@ -4727,6 +4791,7 @@
     "wine_id": 1377390,
     "vintages": []
    },
+   "slug": "70",
    "short": "아스트랄",
    "featured": false,
    "price_used": 1.5,
@@ -4795,6 +4860,7 @@
     "wine_id": null,
     "vintages": []
    },
+   "slug": "71",
    "short": "스킨쉽",
    "featured": false,
    "price_used": 1.5,
@@ -4863,6 +4929,7 @@
     "wine_id": 10051398,
     "vintages": []
    },
+   "slug": "72",
    "short": "모지 펫낫",
    "featured": false,
    "price_used": 1.7,
@@ -4931,6 +4998,7 @@
     "wine_id": 1476234,
     "vintages": []
    },
+   "slug": "73",
    "short": "토타라",
    "featured": false,
    "price_used": 1.5,
@@ -4999,6 +5067,7 @@
     "wine_id": 2553203,
     "vintages": []
    },
+   "slug": "74",
    "short": "트윈 오크스",
    "featured": false,
    "price_used": 2.9,
@@ -5067,6 +5136,7 @@
     "wine_id": 39034,
     "vintages": []
    },
+   "slug": "75",
    "short": "빌라 마리아",
    "featured": false,
    "price_used": 2.3,
@@ -5135,6 +5205,7 @@
     "wine_id": 8295883,
     "vintages": []
    },
+   "slug": "76",
    "short": "솔라라 로제",
    "featured": false,
    "price_used": 1.8,
@@ -5203,6 +5274,7 @@
     "wine_id": 47194,
     "vintages": []
    },
+   "slug": "77",
    "short": "미션 샤르도네",
    "featured": false,
    "price_used": 2.0,
