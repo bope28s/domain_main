@@ -1,14 +1,14 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "domain-main.vercel.app"
         }
       ],
-      "destination": "https://www.jake82.com/:path*",
+      "destination": "https://www.jake82.com/$1",
       "permanent": true
     }
   ]
