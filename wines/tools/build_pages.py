@@ -10,8 +10,9 @@ slug 는 data.json 의 각 와인 `slug`(= 원본 번호 orig 의 최솟값, 예
 
 각 페이지에 들어가는 것
   - 고유 <title>·<meta description>·canonical·og/twitter 카드·GA4(G-W0SB0LXMVP)·SUIT Variable(jsDelivr)
-  - JSON-LD(@graph): Product + Review(내 평점 ratingValue 5점 만점) + BreadcrumbList
-    · 내 평점이 없는 와인은 Review 를 뺀다
+  - JSON-LD(@graph): Product(내 평점이 있으면 Product.review 로 Review 를 직접 중첩,
+    없으면 @type 을 WebPage 로) + BreadcrumbList
+    · 실제 판매 상품이 아니므로 offers·aggregateRating 같은 가짜 값은 넣지 않는다
   - 한 줄 시음평·와인 특징·사실 정보·시음시기·비슷한 와인 3종(내부 링크)·/wines/ 복귀 링크
   - 보틀 이미지(없으면 스타일 플레이스홀더 SVG), 공용 스타일 /wines/page.css
   - 광고·제휴 링크 없음. Vivino 링크는 참고 정보 링크(일반 링크)뿐이다.
@@ -178,8 +179,10 @@ def build_html(w, by_no, meta):
     img_alt = f"{ko_name} 보틀 이미지"
 
     # ---------- JSON-LD ----------
+    # 실제 판매 상품이 아니라 offers/aggregateRating 은 넣지 않는다.
+    # 내 평점이 있으면 Review 를 Product 안에 직접 중첩하고, 없으면 WebPage 로 둔다.
     product = {
-        "@type": "Product",
+        "@type": "Product" if myscore is not None else "WebPage",
         "@id": f"{url}#product",
         "name": ko_name,
         "url": url,
@@ -196,12 +199,10 @@ def build_html(w, by_no, meta):
         product["countryOfOrigin"] = {"@type": "Country", "name": country}
     if grapes:
         product["keywords"] = grapes
-    graph = [product]
     if myscore is not None:
         rv = {
             "@type": "Review",
             "@id": f"{url}#review",
-            "itemReviewed": {"@id": f"{url}#product"},
             "reviewRating": {
                 "@type": "Rating",
                 "ratingValue": round(float(myscore), 1),
@@ -214,7 +215,8 @@ def build_html(w, by_no, meta):
             rv["reviewBody"] = review
         if re.match(r"^\d{4}-\d{2}-\d{2}$", str(w.get("recent_full") or "")):
             rv["datePublished"] = w["recent_full"]
-        graph.append(rv)
+        product["review"] = rv
+    graph = [product]
     graph.append({
         "@type": "BreadcrumbList",
         "itemListElement": [

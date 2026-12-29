@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """jake82.com 개별 SEO 페이지(책·와인) 검증 스크립트.
 
+  0) 로컬 개별 정적 페이지(wines 72·books 97)의 JSON-LD 구조 검증
+     - Product 노드에는 offers·review·aggregateRating 중 최소 하나가 직접 들어 있어야 한다
+     - review 가 있으면 reviewRating.ratingValue·author.name 이 유효해야 하고(중첩 review 에 itemReviewed 없음)
+     - Review 는 @graph 최상위에 따로 두지 않고 부모 노드 안에 중첩한다
   1) sitemap.xml 이 200 OK 이고 URL 이 172개(허브 3 + 책 97 + 와인 72)인지, 모든 URL 이 HTTP 200 인지
   2) 대표 페이지(허브·대표 책·대표 와인·경계 사례)를 데스크탑(1280x800)·모바일(390x844)으로 열어
      콘솔 오류/경고 0 · 페이지 오류 0 · 실패 요청 0 · SUIT Variable 폰트 로드 · GA4 태그 포함 ·
@@ -17,6 +21,8 @@ import argparse
 import concurrent.futures
 import json
 import os
+import pathlib
+import re
 import urllib.request
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse
@@ -60,6 +66,81 @@ def fetch_status(url, timeout=30):
         code = getattr(e, "code", None)
         return code if code else f"ERR {e}"
 
+
+# ---------------- 0) 로컬 개별 페이지 JSON-LD 구조 검증 ----------------
+print("== local JSON-LD ==")
+REPO = pathlib.Path(__file__).resolve().parents[1]
+LD_RE = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+
+
+def _ld_nodes(doc):
+    """JSON-LD 문서의 @graph 노드 목록(없으면 문서 자체와 중첩 객체까지)."""
+    if isinstance(doc, dict) and isinstance(doc.get("@graph"), list):
+        return doc["@graph"]
+    return doc if isinstance(doc, list) else [doc]
+
+
+def _types(node):
+    t = node.get("@type")
+    return t if isinstance(t, list) else [t]
+
+
+def _review_valid(rv, where, errs):
+    if not isinstance(rv, dict):
+        errs.append(f"{where}: review 가 객체가 아님")
+        return
+    if "itemReviewed" in rv:
+        errs.append(f"{where}: 중첩 review 에 itemReviewed 가 남아 있음")
+    rr = rv.get("reviewRating")
+    val = rr.get("ratingValue") if isinstance(rr, dict) else None
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not (1 <= val <= 5):
+        errs.append(f"{where}: reviewRating.ratingValue 유효하지 않음({val!r})")
+    au = rv.get("author")
+    au_list = au if isinstance(au, list) else [au]
+    if not au_list or not all(isinstance(a, dict) and isinstance(a.get("name"), str) and a["name"].strip() for a in au_list):
+        errs.append(f"{where}: review author.name 유효하지 않음({au!r})")
+
+
+ld_files = sorted((REPO / "wines").glob("*/index.html")) + sorted((REPO / "books").glob("*/index.html"))
+n_ld_wines = sum(1 for p in ld_files if p.parts[-3] == "wines")
+n_ld_books = sum(1 for p in ld_files if p.parts[-3] == "books")
+check("local JSON-LD pages == 72 wines + 97 books", (n_ld_wines, n_ld_books) == (72, 97), (n_ld_wines, n_ld_books))
+ld_bad, ld_product, ld_review, ld_fake = [], 0, 0, []
+for p in ld_files:
+    rel = p.relative_to(REPO)
+    text = p.read_text(encoding="utf-8")
+    blocks = LD_RE.findall(text)
+    if not blocks:
+        ld_bad.append(f"{rel}: ld+json 없음")
+        continue
+    for raw in blocks:
+        try:
+            doc = json.loads(raw)
+        except Exception as e:  # noqa: BLE001
+            ld_bad.append(f"{rel}: JSON 파싱 실패 {e}")
+            continue
+        for node in _ld_nodes(doc):
+            if not isinstance(node, dict):
+                continue
+            ts = _types(node)
+            if "Review" in ts:
+                ld_bad.append(f"{rel}: Review 가 @graph 최상위에 따로 있음")
+            if "Product" in ts:
+                ld_product += 1
+                if not any(k in node for k in ("offers", "review", "aggregateRating")):
+                    ld_bad.append(f"{rel}: Product 에 offers·review·aggregateRating 모두 없음")
+                if "offers" in node or "aggregateRating" in node or "review" not in node:
+                    ld_fake.append(str(rel))
+            if "review" in node:
+                ld_review += 1
+                _review_valid(node["review"], str(rel), ld_bad)
+check("local JSON-LD structure valid", not ld_bad, ld_bad[:10])
+_wines_data = json.loads((REPO / "wines" / "data.json").read_text(encoding="utf-8"))["wines"]
+_books_data = json.loads((REPO / "books" / "books.json").read_text(encoding="utf-8"))["books"]
+expect_reviews = sum(1 for w in _wines_data if w.get("myscore") is not None) + sum(1 for b in _books_data if b.get("sat") in ("추천", "좋음", "무난", "애매"))
+check("local JSON-LD nested review count", ld_review == expect_reviews, (ld_review, expect_reviews))
+check("Product 는 fake offers/aggregateRating 없이 review 중첩만", not ld_fake, ld_fake[:10])
+print(f"  Product nodes {ld_product} · nested reviews {ld_review}")
 
 # ---------------- 1) sitemap + 전체 URL HTTP 200 ----------------
 print("== sitemap ==")

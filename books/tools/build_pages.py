@@ -9,8 +9,8 @@ books/books.json 하나에서 97권 전체를 다시 쓴다(증분 아님).
 
 각 페이지에 들어가는 것
   - 고유 <title>·<meta description>·canonical·og/twitter 카드·GA4(G-W0SB0LXMVP)·SUIT Variable(jsDelivr)
-  - JSON-LD(@graph): Book + Review(만족도 4단계를 ratingValue 5/4/3/2 로 옮긴 값) + BreadcrumbList
-    · 만족도가 없는 책은 Review 를 뺀다
+  - JSON-LD(@graph): Book(만족도를 ratingValue 5/4/3/2 로 옮긴 Review 를 Book.review 로 직접 중첩) + BreadcrumbList
+    · 만족도가 없는 책은 review 를 뺀다
   - 핵심 요약·한 줄 서평(있는 책만)·서지 정보·비슷한 책 3권(내부 링크)·/books/ 복귀 링크
   - 표지 이미지 /books/covers/lg/<id>.webp, 공용 스타일 /books/page.css
 
@@ -156,13 +156,11 @@ def build_html(b, by_id, genres, data):
         book_node["numberOfPages"] = int(page)
     if tags:
         book_node["keywords"] = ", ".join(tags)
-    graph = [book_node]
     rating = SAT_RATING.get(sat)
     if rating is not None:
         rv = {
             "@type": "Review",
             "@id": f"{url}#review",
-            "itemReviewed": {"@id": f"{url}#book"},
             "reviewRating": {
                 "@type": "Rating",
                 "ratingValue": rating,
@@ -173,7 +171,8 @@ def build_html(b, by_id, genres, data):
         }
         if review:
             rv["reviewBody"] = review
-        graph.append(rv)
+        book_node["review"] = rv
+    graph = [book_node]
     graph.append({
         "@type": "BreadcrumbList",
         "itemListElement": [
