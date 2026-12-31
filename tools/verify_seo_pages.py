@@ -145,10 +145,10 @@ print(f"  Product nodes {ld_product} · nested reviews {ld_review}")
 # 게임 소개 4종(/games/<slug>/) JSON-LD — VideoGame + BreadcrumbList 만, Product·Review 없음
 GAME_SLUGS = ["germ", "world-trip", "world-diplomacy", "small-village"]
 GAME_PLAY_URL = {
-    "germ": "https://app-infectionsy.jake82.com/",
-    "world-trip": "https://world-marble-bope28s-projects.vercel.app/",
-    "world-diplomacy": "https://world-diplomacy.vercel.app/",
-    "small-village": "https://my-town-roan.vercel.app/",
+    "germ": "https://germ.jake82.com/",
+    "world-trip": "https://world-trip.jake82.com/",
+    "world-diplomacy": "https://world-diplomacy.jake82.com/",
+    "small-village": "https://small-village.jake82.com/",
 }
 game_files = [REPO / "games" / slug / "index.html" for slug in GAME_SLUGS]
 check("local game pages == 4", all(p.is_file() for p in game_files), [str(p) for p in game_files if not p.is_file()])
@@ -479,10 +479,10 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     try:
         with ctx.expect_page(timeout=8000) as pinfo:
-            page.locator(".project.has-quick > a.quick-btn[href='https://app-infectionsy.jake82.com/']").click()
+            page.locator(".project.has-quick > a.quick-btn[href='https://germ.jake82.com/']").click()
         newp = pinfo.value
         newp.wait_for_timeout(300)
-        check("home 바로 플레이 opens direct game URL in new tab", newp.url.startswith("https://app-infectionsy.jake82.com"), newp.url)
+        check("home 바로 플레이 opens direct game URL in new tab", newp.url.startswith("https://germ.jake82.com"), newp.url)
         check("home 바로 플레이 leaves home page in place", urlparse(page.url).path == "/", page.url)
         newp.close()
     except Exception as e:  # noqa: BLE001
