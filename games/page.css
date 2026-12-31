@@ -202,6 +202,22 @@ main{ margin-top:34px; }
 .other b{ font-size:13.5px; font-weight:600; letter-spacing:-.015em; }
 .other .od{ font-size:11.5px; color:var(--faint); line-height:1.5; }
 
+/* ---------- feedback (의견·버그 제보) ---------- */
+.feedback .fb{
+  margin:0; padding:13px 15px; border:1px solid var(--line); border-radius:14px; background:var(--card);
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px;
+}
+.feedback .fb span{ font-size:13.5px; color:var(--muted); line-height:1.68; }
+.feedback .fb a{
+  display:inline-flex; align-items:center; gap:6px; flex:none;
+  padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:-.01em;
+  color:var(--text); text-decoration:none; border:1px solid var(--line); background:rgba(255,255,255,.02);
+  transition:border-color .15s ease, background .15s ease;
+}
+.feedback .fb a svg{ width:14px; height:14px; flex:none; }
+.feedback .fb a:hover{ border-color:var(--accent-line); background:var(--accent-soft); }
+.feedback .fb a:focus-visible{ outline:2px solid rgba(124,108,255,.6); outline-offset:2px; }
+
 /* ---------- toast ---------- */
 .toast{
   position:fixed; left:50%; bottom:26px; transform:translate(-50%, 12px);
@@ -252,5 +268,8 @@ footer.foot a:hover{ border-bottom-color:var(--muted); }
   .other{ flex-direction:row; align-items:center; }
   .other img{ width:96px; flex:none; aspect-ratio:16 / 10; border-bottom:0; border-right:1px solid var(--line); }
   .other .ot{ padding:9px 11px; }
+  .feedback .fb{ padding:11px 12px; gap:9px 12px; }
+  .feedback .fb span{ font-size:12.5px; line-height:1.62; }
+  .feedback .fb a{ padding:7px 12px; font-size:12.5px; }
   footer.foot{ margin-top:28px; }
 }
