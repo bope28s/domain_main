@@ -120,7 +120,7 @@ python3 tools/build_static_list.py   # index.html 의 static-list 구간만 다�
 
 책마다 고유 URL(`/books/2026-096/` 등, 책 id 그대로)을 가진 정적 페이지를 `books/<id>/index.html` 에 만듭니다. 각 페이지는 표지·핵심 요약·한 줄 서평(있는 책만)·서지 정보·비슷한 책 3권(내부 링크)·`/books/?book=<id>` 딥링크와 `/books/` 복귀 버튼을 담고, 고유 title/description/canonical/OG/twitter 카드, GA4, SUIT Variable(jsDelivr), JSON-LD(Book + Review + BreadcrumbList)를 포함합니다. 스타일은 `books/page.css` 하나를 공유합니다. 만족도(`추천/좋음/무난/애매`)는 JSON-LD Review 의 ratingValue 5/4/3/2 로만 옮기고 화면에는 글자 그대로 보입니다.
 
-`/books/` 허브의 상세 모달(`개별 페이지로 열기 →`)·목록 행(`개별 페이지 →`)과 `index.html` 의 정적 목록 제목에도 각 책 페이지로 가는 링크가 들어갑니다. `sitemap.xml` 은 `/`·`/books/`·`/wines/` + 책 97 + 와인 72 = 172 URL 로 `tools/build_sitemap.py` 가 만듭니다.
+`/books/` 허브의 상세 모달(`개별 페이지로 열기 →`)·목록 행(`개별 페이지 →`)과 `index.html` 의 정적 목록 제목에도 각 책 페이지로 가는 링크가 들어갑니다. `sitemap.xml` 은 `/`·`/books/`·`/wines/` + 게임 소개 4 + 책 97 + 와인 72 = 176 URL 로 `tools/build_sitemap.py` 가 만듭니다.
 
 ```bash
 work/domain_main/books/tools/build_site.sh   # 정적 목록 → 개별 페이지 97권 → sitemap.xml 한 번에

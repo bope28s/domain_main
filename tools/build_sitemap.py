@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """jake82.com/sitemap.xml 생성기.
 
-    /, /books/, /wines/ + 책 개별 페이지(/books/<id>/) + 와인 개별 페이지(/wines/<slug>/)
+    /, /books/, /wines/ + 게임 소개 4종(/games/<slug>/) + 책 개별 페이지(/books/<id>/) + 와인 개별 페이지(/wines/<slug>/)
 
 원천 데이터 두 개만 읽는다.
   - books/books.json      (책 id)
@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # work/domain_main
 SITE = "https://www.jake82.com"
 OUT = ROOT / "sitemap.xml"
+GAME_SLUGS = ["germ", "world-trip", "world-diplomacy", "small-village"]   # games/<slug>/index.html
 
 
 def wine_slug(w):
@@ -67,6 +68,8 @@ def main():
     out.append(entry(f"{SITE}/", lastmod, "monthly", "1.0"))
     out.append(entry(f"{SITE}/books/", lastmod, "monthly", "0.8"))
     out.append(entry(f"{SITE}/wines/", lastmod, "monthly", "0.8"))
+    for slug in GAME_SLUGS:
+        out.append(entry(f"{SITE}/games/{slug}/", lastmod, "monthly", "0.8"))
     for bid in book_ids:
         out.append(entry(f"{SITE}/books/{bid}/", lastmod, "monthly", "0.6"))
     for slug in wine_slugs:
@@ -74,8 +77,8 @@ def main():
     out.append("</urlset>\n")
 
     OUT.write_text("".join(out), encoding="utf-8")
-    total = 3 + len(book_ids) + len(wine_slugs)
-    print(f"wrote {OUT} · {total} URLs (3 + {len(book_ids)} books + {len(wine_slugs)} wines) · lastmod {lastmod}")
+    total = 3 + len(GAME_SLUGS) + len(book_ids) + len(wine_slugs)
+    print(f"wrote {OUT} · {total} URLs (3 + {len(GAME_SLUGS)} games + {len(book_ids)} books + {len(wine_slugs)} wines) · lastmod {lastmod}")
 
 
 if __name__ == "__main__":

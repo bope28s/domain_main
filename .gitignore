@@ -4,3 +4,6 @@ __pycache__/
 # 빌드 입력(엑셀 파싱·표지 매칭 결과)은 저장소에 두지 않는다
 books/tools/raw.json
 books/tools/matched.json
+
+# 시안·검증용 스크린샷(로컬 산출물)은 저장소에 두지 않는다
+screenshots/

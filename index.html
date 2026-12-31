@@ -155,27 +155,24 @@
     }
     .arrow{ color:var(--muted); font-size: 18px; margin-top: 2px; }
 
-    /* Kids Game 카드 오른쪽 상단의 작은 링크 복사 버튼 (카드 클릭과 분리) */
-    .project.has-copy{ position:relative; }
-    .project.has-copy > a{ display:block; }
-    .project.has-copy .p-title{ padding-right: 124px; }
-    .project.has-copy .arrow{ position:absolute; top: 14px; right: 110px; margin-top: 0; }
-    .copy-btn{
+    /* Kids Game 카드 오른쪽 상단의 작은 '바로 플레이' 버튼 (카드 본문 클릭=소개 페이지와 분리) */
+    .project.has-quick{ position:relative; }
+    .project.has-quick > a:first-child{ display:block; }
+    .project.has-quick .p-title{ padding-right: 112px; }
+    .project.has-quick .arrow{ position:absolute; top: 14px; right: 104px; margin-top: 0; }
+    .quick-btn{
       position:absolute; top: 13px; right: 14px;
-      display:inline-flex; align-items:center; justify-content:center; gap:5px;
-      min-width: 86px;
-      padding: 5px 9px;
-      font: inherit; font-size: 12px; color: var(--muted);
-      border:1px solid var(--line); border-radius: 999px;
-      background: rgba(255,255,255,.02);
-      cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:4px;
+      min-width: 78px;
+      padding: 5px 10px;
+      font: inherit; font-size: 12px; font-weight: 500; color: var(--text);
+      text-decoration:none;
+      border:1px solid rgba(124,108,255,.45); border-radius: 999px;
+      background: rgba(124,108,255,.12);
       transition: border-color .15s ease, color .15s ease, background .15s ease;
     }
-    .copy-btn svg{ width:12px; height:12px; flex:none; }
-    .copy-btn:hover{ border-color: rgba(124,108,255,.45); color: var(--text); }
-    .copy-btn.done{ border-color: rgba(124,108,255,.55); background: rgba(124,108,255,.14); color: var(--text); }
-    .copy-btn.done svg{ display:none; }
-    .copy-btn:focus-visible{ outline: 2px solid rgba(124,108,255,.6); outline-offset: 2px; }
+    .quick-btn:hover{ border-color: rgba(124,108,255,.75); background: rgba(124,108,255,.2); }
+    .quick-btn:focus-visible{ outline: 2px solid rgba(124,108,255,.6); outline-offset: 2px; }
 
     /* 카테고리 그룹: 같은 성격의 프로젝트를 한 덩어리로 묶음 */
     .category{ margin-top: 16px; }
@@ -242,8 +239,8 @@
             </div>
 
             <div class="category-body">
-              <div class="project has-copy">
-                <a href="https://app-infectionsy.jake82.com/" aria-label="세균전 게임 열기" data-project="세균전" data-project-group="Kids Game">
+              <div class="project has-quick">
+                <a href="/games/germ/" aria-label="세균전 소개 보기" data-project="세균전" data-project-group="Kids Game">
                   <div>
                     <div class="p-title">세균전</div>
                     <div class="p-desc">
@@ -257,14 +254,11 @@
                   </div>
                   <div class="arrow" aria-hidden="true">→</div>
                 </a>
-                <button class="copy-btn" type="button" data-copy-url="https://app-infectionsy.jake82.com/" data-game="세균전" aria-label="세균전 링크 복사" title="세균전 링크 복사">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.2-2.2a4.2 4.2 0 0 0-5.9-5.9l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.2 2.2a4.2 4.2 0 0 0 5.9 5.9l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                  <span class="cp-text" aria-live="polite">링크 복사</span>
-                </button>
+                <a class="quick-btn" href="https://app-infectionsy.jake82.com/" target="_blank" rel="noopener" data-quick-play="세균전" data-project="세균전" data-project-group="Kids Game" aria-label="세균전 바로 플레이" title="세균전 바로 플레이">바로 플레이</a>
               </div>
 
-              <div class="project has-copy">
-                <a href="https://world-marble-bope28s-projects.vercel.app/" aria-label="세계여행 보드게임 열기" data-project="세계여행 보드게임" data-project-group="Kids Game">
+              <div class="project has-quick">
+                <a href="/games/world-trip/" aria-label="세계여행 보드게임 소개 보기" data-project="세계여행 보드게임" data-project-group="Kids Game">
                   <div>
                     <div class="p-title">세계여행 보드게임</div>
                     <div class="p-desc">
@@ -278,14 +272,11 @@
                   </div>
                   <div class="arrow" aria-hidden="true">→</div>
                 </a>
-                <button class="copy-btn" type="button" data-copy-url="https://world-marble-bope28s-projects.vercel.app/" data-game="세계여행 보드게임" aria-label="세계여행 보드게임 링크 복사" title="세계여행 보드게임 링크 복사">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.2-2.2a4.2 4.2 0 0 0-5.9-5.9l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.2 2.2a4.2 4.2 0 0 0 5.9 5.9l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                  <span class="cp-text" aria-live="polite">링크 복사</span>
-                </button>
+                <a class="quick-btn" href="https://world-marble-bope28s-projects.vercel.app/" target="_blank" rel="noopener" data-quick-play="세계여행 보드게임" data-project="세계여행 보드게임" data-project-group="Kids Game" aria-label="세계여행 보드게임 바로 플레이" title="세계여행 보드게임 바로 플레이">바로 플레이</a>
               </div>
 
-              <div class="project has-copy">
-                <a href="https://world-diplomacy.vercel.app/" aria-label="세계 외교 대전 열기" data-project="세계 외교 대전" data-project-group="Kids Game">
+              <div class="project has-quick">
+                <a href="/games/world-diplomacy/" aria-label="세계 외교 대전 소개 보기" data-project="세계 외교 대전" data-project-group="Kids Game">
                   <div>
                     <div class="p-title">세계 외교 대전</div>
                     <div class="p-desc">
@@ -299,14 +290,11 @@
                   </div>
                   <div class="arrow" aria-hidden="true">→</div>
                 </a>
-                <button class="copy-btn" type="button" data-copy-url="https://world-diplomacy.vercel.app/" data-game="세계 외교 대전" aria-label="세계 외교 대전 링크 복사" title="세계 외교 대전 링크 복사">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.2-2.2a4.2 4.2 0 0 0-5.9-5.9l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.2 2.2a4.2 4.2 0 0 0 5.9 5.9l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                  <span class="cp-text" aria-live="polite">링크 복사</span>
-                </button>
+                <a class="quick-btn" href="https://world-diplomacy.vercel.app/" target="_blank" rel="noopener" data-quick-play="세계 외교 대전" data-project="세계 외교 대전" data-project-group="Kids Game" aria-label="세계 외교 대전 바로 플레이" title="세계 외교 대전 바로 플레이">바로 플레이</a>
               </div>
 
-              <div class="project has-copy">
-                <a href="https://my-town-roan.vercel.app/" aria-label="작은 마을 열기" data-project="작은 마을" data-project-group="Kids Game">
+              <div class="project has-quick">
+                <a href="/games/small-village/" aria-label="작은 마을 소개 보기" data-project="작은 마을" data-project-group="Kids Game">
                   <div>
                     <div class="p-title">작은 마을</div>
                     <div class="p-desc">
@@ -320,10 +308,7 @@
                   </div>
                   <div class="arrow" aria-hidden="true">→</div>
                 </a>
-                <button class="copy-btn" type="button" data-copy-url="https://my-town-roan.vercel.app/" data-game="작은 마을" aria-label="작은 마을 링크 복사" title="작은 마을 링크 복사">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.2-2.2a4.2 4.2 0 0 0-5.9-5.9l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.2 2.2a4.2 4.2 0 0 0 5.9 5.9l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                  <span class="cp-text" aria-live="polite">링크 복사</span>
-                </button>
+                <a class="quick-btn" href="https://my-town-roan.vercel.app/" target="_blank" rel="noopener" data-quick-play="작은 마을" data-project="작은 마을" data-project-group="Kids Game" aria-label="작은 마을 바로 플레이" title="작은 마을 바로 플레이">바로 플레이</a>
               </div>
             </div>
           </div>
@@ -416,57 +401,12 @@
       if (typeof gtag === "function") gtag("event", "project_click", params);
     });
 
-    // Kids Game 카드의 '링크 복사' — 페이지를 열지 않고 게임 주소만 복사한다.
-    // (navigator.clipboard + 구형 웹뷰·인앱 브라우저용 textarea 폴백, 1.6초 피드백)
-    function copyToClipboard(text, ok, fail) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(ok, fail);
-        return;
-      }
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.top = "-1000px";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { ta.setSelectionRange(0, text.length); } catch (err) { /* ignore */ }
-      var done = false;
-      try { done = document.execCommand("copy"); } catch (err) { done = false; }
-      document.body.removeChild(ta);
-      if (done) ok(); else fail();
-    }
-
+    // Kids Game 카드 오른쪽 '바로 플레이' — 카드 본문(소개 페이지) 이동과 분리해 게임으로 바로 보낸다.
+    // (링크 자체가 target=_blank 로 열린다. 버블링을 막아 카드 클릭 핸들러와 겹치지 않게 한다.)
     document.addEventListener("click", function (e) {
-      var btn = e.target.closest && e.target.closest("button.copy-btn");
-      if (!btn) return;
-      e.preventDefault();
-      var label = btn.querySelector(".cp-text");
-      var url = btn.getAttribute("data-copy-url") || "";
-      var timer = null;
-      function reset() {
-        btn.classList.remove("done");
-        if (label) label.textContent = "링크 복사";
-      }
-      function done() {
-        btn.classList.add("done");
-        if (label) label.textContent = "✓ 복사됨";
-        clearTimeout(timer);
-        timer = setTimeout(reset, 1600);
-        if (typeof gtag === "function") {
-          gtag("event", "game_link_copy", {
-            game: btn.getAttribute("data-game") || "",
-            link_url: url
-          });
-        }
-      }
-      function fallback() {
-        reset();
-        // 복사까지 막힌 환경: 주소를 직접 고를 수 있게 보여 준다 (버튼 모양은 그대로 둔다)
-        try { window.prompt("링크를 복사하세요", url); } catch (err) { /* ignore */ }
-      }
-      copyToClipboard(url, done, fallback);
+      var quick = e.target.closest && e.target.closest("a.quick-btn");
+      if (!quick) return;
+      e.stopPropagation();
     });
   </script>
 </body>

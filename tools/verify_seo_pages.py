@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""jake82.com 개별 SEO 페이지(책·와인) 검증 스크립트.
+"""jake82.com 개별 SEO 페이지(책·와인·게임 소개) 검증 스크립트.
 
-  0) 로컬 개별 정적 페이지(wines 72·books 97)의 JSON-LD 구조 검증
+  0) 로컬 개별 정적 페이지(wines 72·books 97·games 4)의 JSON-LD 구조 검증
      - Product 노드에는 offers·review·aggregateRating 중 최소 하나가 직접 들어 있어야 한다
      - review 가 있으면 reviewRating.ratingValue·author.name 이 유효해야 하고(중첩 review 에 itemReviewed 없음)
      - Review 는 @graph 최상위에 따로 두지 않고 부모 노드 안에 중첩한다
-  1) sitemap.xml 이 200 OK 이고 URL 이 172개(허브 3 + 책 97 + 와인 72)인지, 모든 URL 이 HTTP 200 인지
+  1) sitemap.xml 이 200 OK 이고 URL 이 176개(허브 3 + 게임 4 + 책 97 + 와인 72)인지, 모든 URL 이 HTTP 200 인지
   2) 대표 페이지(허브·대표 책·대표 와인·경계 사례)를 데스크탑(1280x800)·모바일(390x844)으로 열어
      콘솔 오류/경고 0 · 페이지 오류 0 · 실패 요청 0 · SUIT Variable 폰트 로드 · GA4 태그 포함 ·
      가로 넘침 없음 · 스크린샷 저장
@@ -15,7 +15,7 @@
 사용:
   python3 work/domain_main/tools/verify_seo_pages.py --base http://127.0.0.1:8791 --shots work/seo-pages-shots/local
   python3 work/domain_main/tools/verify_seo_pages.py --base https://www.jake82.com --shots work/seo-pages-shots/live
-  python3 work/domain_main/tools/verify_seo_pages.py --base https://www.jake82.com --skip-http   # HTTP 172 전수는 건너뜀
+  python3 work/domain_main/tools/verify_seo_pages.py --base https://www.jake82.com --skip-http   # HTTP 176 전수는 건너뜀
 """
 import argparse
 import concurrent.futures
@@ -39,8 +39,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--base", default="https://www.jake82.com")
 ap.add_argument("--shots", default="work/seo-pages-shots")
 ap.add_argument("--skip-http", action="store_true")
-ap.add_argument("--expect-count", type=int, default=172)
-ap.add_argument("--expect-lastmod", default="2026-12-28")
+ap.add_argument("--expect-count", type=int, default=176)
+ap.add_argument("--expect-lastmod", default="2026-12-31")
 args = ap.parse_args()
 BASE = args.base.rstrip("/")
 SHOTS = args.shots
@@ -142,6 +142,60 @@ check("local JSON-LD nested review count", ld_review == expect_reviews, (ld_revi
 check("Product 는 fake offers/aggregateRating 없이 review 중첩만", not ld_fake, ld_fake[:10])
 print(f"  Product nodes {ld_product} · nested reviews {ld_review}")
 
+# 게임 소개 4종(/games/<slug>/) JSON-LD — VideoGame + BreadcrumbList 만, Product·Review 없음
+GAME_SLUGS = ["germ", "world-trip", "world-diplomacy", "small-village"]
+GAME_PLAY_URL = {
+    "germ": "https://app-infectionsy.jake82.com/",
+    "world-trip": "https://world-marble-bope28s-projects.vercel.app/",
+    "world-diplomacy": "https://world-diplomacy.vercel.app/",
+    "small-village": "https://my-town-roan.vercel.app/",
+}
+game_files = [REPO / "games" / slug / "index.html" for slug in GAME_SLUGS]
+check("local game pages == 4", all(p.is_file() for p in game_files), [str(p) for p in game_files if not p.is_file()])
+g_bad = []
+for p in game_files:
+    slug = p.parts[-2]
+    text = p.read_text(encoding="utf-8")
+    blocks = LD_RE.findall(text)
+    if len(blocks) != 1:
+        g_bad.append(f"{slug}: ld+json 블록 {len(blocks)}개")
+        continue
+    try:
+        doc = json.loads(blocks[0])
+    except Exception as e:  # noqa: BLE001
+        g_bad.append(f"{slug}: JSON 파싱 실패 {e}")
+        continue
+    nodes = _ld_nodes(doc)
+    types = [t for n in nodes if isinstance(n, dict) for t in _types(n)]
+    if "VideoGame" not in types:
+        g_bad.append(f"{slug}: VideoGame 노드 없음 ({types})")
+    if "BreadcrumbList" not in types:
+        g_bad.append(f"{slug}: BreadcrumbList 없음")
+    if any(t in ("Product", "Review", "Offer", "AggregateRating") for t in types):
+        g_bad.append(f"{slug}: 게임 페이지에 Product/Review 계열 타입이 섞임 ({types})")
+    for n in nodes:
+        if isinstance(n, dict) and "VideoGame" in _types(n):
+            for k in ("name", "description", "url", "image", "gamePlatform", "playMode", "inLanguage"):
+                if not n.get(k):
+                    g_bad.append(f"{slug}: VideoGame.{k} 비어 있음")
+            if n.get("url") != f"https://www.jake82.com/games/{slug}/":
+                g_bad.append(f"{slug}: VideoGame.url 불일치 ({n.get('url')})")
+            if not str(n.get("image", "")).startswith("https://www.jake82.com/assets/games/"):
+                g_bad.append(f"{slug}: VideoGame.image 경로 이상 ({n.get('image')})")
+            if any(k in n for k in ("offers", "aggregateRating", "review")):
+                g_bad.append(f"{slug}: VideoGame 에 offers/aggregateRating/review 가 있음")
+        if isinstance(n, dict) and "BreadcrumbList" in _types(n):
+            items = n.get("itemListElement") or []
+            if len(items) < 2 or items[-1].get("item") != f"https://www.jake82.com/games/{slug}/":
+                g_bad.append(f"{slug}: BreadcrumbList 마지막 항목이 페이지 주소가 아님")
+    for need in (f'<link rel="canonical" href="https://www.jake82.com/games/{slug}/" />',
+                 'property="og:image"', 'name="twitter:card"', "G-W0SB0LXMVP",
+                 f'data-copy-url="https://www.jake82.com/games/{slug}/"',
+                 f'href="{GAME_PLAY_URL[slug]}"'):
+        if need not in text:
+            g_bad.append(f"{slug}: 필수 마크업 없음 — {need}")
+check("local game pages JSON-LD/meta valid", not g_bad, g_bad[:10])
+
 # ---------------- 1) sitemap + 전체 URL HTTP 200 ----------------
 print("== sitemap ==")
 sm_url = BASE + "/sitemap.xml"
@@ -168,7 +222,9 @@ check("sitemap includes /", "https://www.jake82.com/" in locs)
 check("sitemap includes /books/ + /wines/", "https://www.jake82.com/books/" in locs and "https://www.jake82.com/wines/" in locs)
 n_books = sum(1 for u in locs if "/books/" in u and u.rstrip("/").split("/")[-1].count("-") == 1)
 n_wines = sum(1 for u in locs if "/wines/" in u and u.rstrip("/").split("/")[-1].isdigit())
+n_games = sum(1 for u in locs if "/games/" in u)
 check("sitemap 97 book + 72 wine URLs", (n_books, n_wines) == (97, 72), (n_books, n_wines))
+check("sitemap 4 game URLs", n_games == 4 and all(f"https://www.jake82.com/games/{slug}/" in locs for slug in GAME_SLUGS), n_games)
 
 if not args.skip_http and locs:
     targets = [BASE + urlparse(u).path for u in locs]
@@ -224,6 +280,10 @@ PAGES = [
     ("wines-nobottle", "/wines/10/", True),         # 보틀 이미지 없음(플레이스홀더)
     ("books-hub", "/books/", False),
     ("wines-hub", "/wines/", False),
+    ("game-germ", "/games/germ/", True),
+    ("game-world-trip", "/games/world-trip/", True),
+    ("game-world-diplomacy", "/games/world-diplomacy/", True),
+    ("game-small-village", "/games/small-village/", True),
 ]
 
 with sync_playwright() as pw:
@@ -242,6 +302,13 @@ with sync_playwright() as pw:
             resp = page.goto(BASE + path, wait_until="networkidle", timeout=60000)
             page.evaluate("() => document.fonts.ready.then(() => true)")
             page.wait_for_timeout(450)
+            # 지연 로딩 이미지를 모두 불러오도록 한 번 훑었다가 맨 위로 (게임 소개 갤러리 확인용)
+            page.evaluate("""async () => {
+              const step = Math.max(300, Math.floor(innerHeight * 0.8));
+              for (let y = 0; y <= document.documentElement.scrollHeight; y += step) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
+              scrollTo(0, 0);
+            }""")
+            page.wait_for_timeout(500)
             st = page.evaluate(PROBE_JS)
             key = f"{vname}:{tag}"
             check(f"{key} HTTP 200", resp is not None and resp.status == 200, resp.status if resp else None)
@@ -351,6 +418,76 @@ with sync_playwright() as pw:
     check("wines detail has similar links", page.locator(".sims a.sim").count() >= 1, page.locator(".sims a.sim").count())
     check("wines detail has back link to /wines/", page.locator("a.back[href='/wines/']").count() == 1)
     check("hub interactions console errors 0", len(errs) == 0, errs)
+    ctx.close()
+
+    # ---------------- 4) 게임 소개 페이지 · 홈 Kids Game 카드 ----------------
+    print("== game pages interactions ==")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1,
+                              permissions=["clipboard-read", "clipboard-write"])
+    page = ctx.new_page()
+    errs = []
+    page.on("console", lambda m: errs.append(f"[{m.type}] {m.text}") if m.type in ("error", "warning") else None)
+    page.on("pageerror", lambda e: errs.append(f"[pageerror] {e}"))
+
+    for slug in GAME_SLUGS:
+        page.goto(BASE + f"/games/{slug}/", wait_until="networkidle", timeout=60000)
+        page.wait_for_timeout(400)
+        play = page.locator("a.play-btn")
+        check(f"game {slug} play button → direct URL",
+              play.count() == 1 and play.get_attribute("href") == GAME_PLAY_URL[slug]
+              and play.get_attribute("target") == "_blank", play.get_attribute("href") if play.count() else None)
+        shots = page.locator(".gallery figure.shot img")
+        n_ok = page.evaluate("() => Array.from(document.querySelectorAll('.gallery figure.shot img')).filter(i => i.complete && i.naturalWidth > 0).length")
+        check(f"game {slug} gallery images loaded", shots.count() in (3, 4, 5) and n_ok == shots.count(), (shots.count(), n_ok))
+        other = page.locator(".others a.other")
+        check(f"game {slug} other-game links == 3",
+              other.count() == 3 and all(other.nth(i).get_attribute("href") != f"/games/{slug}/" for i in range(other.count())),
+              [other.nth(i).get_attribute("href") for i in range(other.count())])
+        check(f"game {slug} back link to /", page.locator("a.back[href='/']").count() == 1)
+        if slug == "small-village":
+            txt = page.inner_text("body")
+            check("small-village tips: 가로 화면 + 첫 로딩 + PWA", all(k in txt for k in ("가로 화면", "처음 불러오", "홈 화면에 추가")), None)
+            check("small-village has no 초등 저학년 / 부루마블 wording", "초등 저학년" not in txt and "부루마블" not in txt, None)
+        # 링크 복사 → 소개 페이지 주소가 클립보드에 + ✓ 복사됨 + 토스트
+        page.evaluate("() => navigator.clipboard.writeText('__none__')")
+        page.locator(".copy-btn").click()
+        page.wait_for_timeout(250)
+        clip = page.evaluate("() => navigator.clipboard.readText()")
+        check(f"game {slug} copy button copies page URL", clip == f"https://www.jake82.com/games/{slug}/", clip)
+        check(f"game {slug} copy feedback", page.locator(".copy-btn.done").count() == 1
+              and "복사됨" in page.locator(".copy-btn .cp-text").inner_text()
+              and page.locator("#toast.show").count() == 1
+              and "복사" in page.locator("#toast").inner_text(),
+              (page.locator(".copy-btn .cp-text").inner_text(), page.locator("#toast").inner_text()))
+
+    # 홈: Kids Game 카드 → 소개 페이지, 오른쪽 버튼 → 바로 플레이(직통 URL)
+    page.goto(BASE + "/", wait_until="networkidle", timeout=60000)
+    page.wait_for_timeout(300)
+    for slug in GAME_SLUGS:
+        card = page.locator(f".project.has-quick > a[href='/games/{slug}/']")
+        quick = page.locator(f".project.has-quick > a.quick-btn[href='{GAME_PLAY_URL[slug]}']")
+        check(f"home card {slug} → /games/{slug}/", card.count() == 1, card.count())
+        check(f"home quick-play {slug} → direct URL", quick.count() == 1 and quick.get_attribute("target") == "_blank", quick.count())
+    check("home has no old 링크 복사 button left", page.locator("button.copy-btn").count() == 0, page.locator("button.copy-btn").count())
+    # 카드 본문 클릭 → 소개 페이지 이동
+    page.locator(".project.has-quick > a[href='/games/world-diplomacy/']").click()
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(300)
+    check("home card click navigates to game page", urlparse(page.url).path == "/games/world-diplomacy/" and page.locator("a.play-btn").count() == 1, page.url)
+    # 바로 플레이 클릭 → 새 탭으로 직통 URL
+    page.goto(BASE + "/", wait_until="networkidle", timeout=60000)
+    page.wait_for_timeout(300)
+    try:
+        with ctx.expect_page(timeout=8000) as pinfo:
+            page.locator(".project.has-quick > a.quick-btn[href='https://app-infectionsy.jake82.com/']").click()
+        newp = pinfo.value
+        newp.wait_for_timeout(300)
+        check("home 바로 플레이 opens direct game URL in new tab", newp.url.startswith("https://app-infectionsy.jake82.com"), newp.url)
+        check("home 바로 플레이 leaves home page in place", urlparse(page.url).path == "/", page.url)
+        newp.close()
+    except Exception as e:  # noqa: BLE001
+        check("home 바로 플레이 opens direct game URL in new tab", False, e)
+    check("game pages interactions console errors 0", len(errs) == 0, errs)
     ctx.close()
     browser.close()
 
